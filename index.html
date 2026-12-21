@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MYANMAR LIFE ONLINE</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#79b5d5;color:white;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+.panel{background:#101c2beF;border:1px solid #d4b15c;border-radius:15px;padding:20px;box-shadow:0 5px 30px #0006}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(#07131b88,#07131bee);z-index:10}
+#start .panel{width:100%;max-width:400px}
+h1{color:#f5d36d;font-size:24px;margin:0 0 8px}
+p{color:#b9c9d8;font-size:13px;line-height:1.6}
+input,select,button{width:100%;padding:13px;border:1px solid #4b6177;background:#1a2c40;color:white;border-radius:9px;font-size:16px;margin:6px 0}
+button{background:#c19a40;color:#101820;font-weight:bold;border:0}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:none;pointer-events:none}
+#info{background:#101c2beF;border:1px solid #c19a40;border-radius:10px;padding:9px 12px;font-size:12px;display:inline-block}
+#chat{position:fixed;left:10px;top:65px;width:min(270px,75vw);background:#101c2beF;border-radius:10px;padding:8px;display:none}
+#messages{height:90px;overflow:auto;font-size:12px;word-break:break-word}
+#chatform{display:flex;gap:5px}
+#chatform input{font-size:12px;padding:8px}
+#chatform button{width:45px;font-size:12px;padding:5px}
+#controls{position:fixed;bottom:18px;left:18px;right:18px;display:none;justify-content:space-between;align-items:end}
+#joy{width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;position:relative;touch-action:none}
+#knob{width:46px;height:46px;background:#ffffffb0;border-radius:50%;position:absolute;left:37px;top:37px}
+#actions{display:flex;gap:8px}
+.act{width:58px;height:58px;border-radius:50%;background:#102234dc;border:2px solid #d9b44e;color:white;font-size:11px}
+#hint{position:fixed;bottom:155px;left:50%;transform:translateX(-50%);background:#101c2beF;border-radius:9px;padding:7px 10px;font-size:11px;white-space:nowrap}
+#weather{position:fixed;right:10px;top:58px;background:#101c2beF;padding:8px;border-radius:9px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="game"></div>
+
+<div id="start">
+<div class="panel">
+<h1>🇲🇲 MYANMAR LIFE ONLINE</h1>
+<p>Mobile Open World • Life Simulator • Adventure</p>
+<label>Character အမည်</label>
+<input id="name" maxlength="18" placeholder="နာမည်ထည့်ပါ">
+<label>လူမျိုးရွေးချယ်ပါ</label>
+<select id="eth">
+<option value="ဗမာ">ဗမာ</option>
+<option value="ရခိုင်">ရခိုင်</option>
+<option value="မွန်">မွန်</option>
+<option value="ကရင်">ကရင်</option>
+<option value="ရှမ်း">ရှမ်း</option>
+<option value="ကချင်">ကချင်</option>
+<option value="ချင်း">ချင်း</option>
+<option value="ကယား">ကယား</option>
+<option value="အခြား">အခြား</option>
+</select>
+<label>Character ပုံစံ</label>
+<select id="skin">
+<option value="0xd6a078">ပုံစံ ၁</option>
+<option value="0xb87955">ပုံစံ ၂</option>
+<option value="0xf0c39b">ပုံစံ ၃</option>
+</select>
+<button id="play">WORLD ထဲဝင်မယ်</button>
+<p>Prototype Version • Smooth Mobile Graphics</p>
+</div>
+</div>
+
+<div id="hud">
+<div id="info">MYANMAR LIFE ONLINE</div>
+</div>
+
+<div id="weather">☀️ နေ့ခင်း</div>
+
+<div id="chat">
+<div id="messages"></div>
+<form id="chatform">
+<input id="chatinput" maxlength="100" placeholder="စကားပြောပါ...">
+<button>ပို့</button>
+</form>
+</div>
+
+<div id="controls">
+<div id="joy"><div id="knob"></div></div>
+<div id="actions">
+<button class="act" id="wave">👋<br>နှုတ်ဆက်</button>
+<button class="act" id="chatbtn">💬<br>Chat</button>
+</div>
+</div>
+
+<div id="hint">Joystick ဖြင့် လှုပ်ရှားပါ</div>
+
+<script type="module">
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8ac5df);
+scene.fog=new THREE.Fog(0x8ac5df,90,260);
+
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,.1,500
+);
+
+const renderer=new THREE.WebGLRenderer({
+antialias:false,powerPreference:"high-performance"
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=false;
+document.getElementById("game").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdaf0ff,0x556748,2));
+
+const sun=new THREE.DirectionalLight(0xffe4b3,1.5);
+sun.position.set(50,80,30);
+scene.add(sun);
+
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+
+function box(x,y,z,w,h,d,color){
+const m=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),mat(color)
+);
+m.position.set(x,y,z);
+scene.add(m);
+return m;
+}
+
+function tree(x,z){
+box(x,1.5,z,.7,3,.7,0x65482c);
+const crown=new THREE.Mesh(
+new THREE.ConeGeometry(3.2,7,6),mat(0x327348)
+);
+crown.position.set(x,5,z);
+scene.add(crown);
+}
+
+function house(x,z){
+box(x,2.5,z,9,5,8,0xc6a575);
+const roof=new THREE.Mesh(
+new THREE.ConeGeometry(7,4,4),mat(0x794b36)
+);
+roof.position.set(x,6,z);
+roof.rotation.y=Math.PI/4;
+scene.add(roof);
+box(x,1.5,z+4.05,1.4,3,0.1,0x44301f);
+}
+
+// Ground
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(1000,1000),mat(0x71965a)
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+// Main road
+box(0,.08,0,12,.15,500,0x55585a);
+box(0,.17,0,.25,.05,500,0xe4d6a0);
+
+// Hills
+for(let i=0;i<30;i++){
+const x=(Math.random()-.5)*400;
+const z=(Math.random()-.5)*400;
+const hill=new THREE.Mesh(
+new THREE.ConeGeometry(22+Math.random()*18,30+Math.random()*30,6),
+mat(i%2?0x64845c:0x82986b)
+);
+hill.position.set(x,12,z);
+scene.add(hill);
+}
+
+// Village
+for(let i=0;i<24;i++){
+const side=i%2?1:-1;
+house(side*(14+Math.random()*25),(Math.random()-.5)*260);
+}
+
+// Forest
+for(let i=0;i<220;i++){
+const x=(Math.random()-.5)*500;
+const z=(Math.random()-.5)*500;
+if(Math.abs(x)<35)continue;
+tree(x,z);
+}
+
+// River
+const river=new THREE.Mesh(
+new THREE.PlaneGeometry(45,600),
+new THREE.MeshLambertMaterial({
+color:0x3d9bc6,transparent:true,opacity:.9
+})
+);
+river.rotation.x=-Math.PI/2;
+river.rotation.z=.35;
+river.position.set(100,.12,0);
+scene.add(river);
+
+// Character
+function createCharacter(skinColor){
+const g=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1.1,1.6,.65),mat(0x3e83d3)
+);
+body.position.y=1.6;
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.42,8,6),mat(skinColor)
+);
+head.position.y=2.75;
+
+const leg1=new THREE.Mesh(
+new THREE.BoxGeometry(.35,.9,.4),mat(0x273647)
+);
+leg1.position.set(-.25,.45,0);
+
+const leg2=leg1.clone();
+leg2.position.x=.25;
+
+const arm1=new THREE.Mesh(
+new THREE.BoxGeometry(.3,1,.35),mat(0x3e83d3)
+);
+arm1.position.set(-.75,1.6,0);
+
+const arm2=arm1.clone();
+arm2.position.x=.75;
+
+g.add(body,head,leg1,leg2,arm1,arm2);
+scene.add(g);
+
+return {group:g,leg1,leg2,arm1,arm2};
+}
+
+let player=null;
+let playerData={name:"",eth:""};
+let px=0,pz=0;
+let moving=false;
+let moveX=0,moveY=0;
+let yaw=0;
+let walkTime=0;
+
+// Ethnicity starting zones (prototype)
+const zones={
+"ဗမာ":[0,0],
+"ရခိုင်":[80,20],
+"မွန်":[-70,30],
+"ကရင်":[-30,-80],
+"ရှမ်း":[110,-90],
+"ကချင်":[150,-150],
+"ချင်း":[-140,-100],
+"ကယား":[40,-120],
+"အခြား":[0,100]
+};
+
+document.getElementById("play").onclick=()=>{
+playerData.name=document.getElementById("name").value||"Player";
+playerData.eth=document.getElementById("eth").value;
+
+const zone=zones[playerData.eth]||[0,0];
+px=zone[0];pz=zone[1];
+
+player=createCharacter(
+Number(document.getElementById("skin").value)
+);
+player.group.position.set(px,0,pz);
+
+document.getElementById("start").style.display="none";
+document.getElementById("hud").style.display="block";
+document.getElementById("controls").style.display="flex";
+document.getElementById("chat").style.display="block";
+
+document.getElementById("info").textContent=
+playerData.name+" • "+playerData.eth+" • မြန်မာနိုင်ငံ";
+
+camera.position.set(px,7,pz+12);
+};
+
+// Joystick
+const joy=document.getElementById("joy");
+const knob=document.getElementById("knob");
+let active=false;
+
+function setJoy(e){
+const r=joy.getBoundingClientRect();
+let dx=e.clientX-(r.left+r.width/2);
+let dy=e.clientY-(r.top+r.height/2);
+const max=42;
+const len=Math.hypot(dx,dy);
+
+if(len>max){dx=dx/len*max;dy=dy/len*max;}
+
+moveX=dx/max;
+moveY=dy/max;
+
+knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+joy.addEventListener("pointerdown",e=>{
+active=true;
+joy.setPointerCapture(e.pointerId);
+setJoy(e);
+});
+
+joy.addEventListener("pointermove",e=>{
+if(active)setJoy(e);
+});
+
+function stopJoy(){
+active=false;
+moveX=0;
+moveY=0;
+knob.style.transform="translate(0,0)";
+}
+
+joy.addEventListener("pointerup",stopJoy);
+joy.addEventListener("pointercancel",stopJoy);
+
+// Chat
+document.getElementById("chatbtn").onclick=()=>{
+const c=document.getElementById("chat");
+c.style.display=c.style.display==="none"?"block":"none";
+};
+
+function addMessage(name,text){
+const d=document.createElement("div");
+d.textContent=name+": "+text;
+document.getElementById("messages").appendChild(d);
+const m=document.getElementById("messages");
+m.scrollTop=m.scrollHeight;
+}
+
+document.getElementById("chatform").onsubmit=e=>{
+e.preventDefault();
+const text=document.getElementById("chatinput").value.trim();
+if(!text)return;
+addMessage(playerData.name,text);
+document.getElementById("chatinput").value="";
+};
+
+document.getElementById("wave").onclick=()=>{
+addMessage(playerData.name,"👋 မင်္ဂလာပါ!");
+};
+
+// Day/night cycle
+let time=0;
+
+function animate(){
+requestAnimationFrame(animate);
+
+const dt=Math.min(clock.getDelta(),.04);
+time+=dt;
+
+if(player){
+moving=Math.abs(moveX)+Math.abs(moveY)>.05;
+
+px+=moveX*dt*11;
+pz+=moveY*dt*11;
+
+player.group.position.set(px,0,pz);
+
+if(moving){
+player.group.rotation.y=Math.atan2(moveX,moveY);
+walkTime+=dt*9;
+player.leg1.rotation.x=Math.sin(walkTime)*.6;
+player.leg2.rotation.x=-Math.sin(walkTime)*.6;
+player.arm1.rotation.x=-Math.sin(walkTime)*.4;
+player.arm2.rotation.x=Math.sin(walkTime)*.4;
+}else{
+player.leg1.rotation.x=0;
+player.leg2.rotation.x=0;
+player.arm1.rotation.x=0;
+player.arm2.rotation.x=0;
+}
+
+const targetX=px;
+const targetZ=pz+12;
+
+camera.position.x+=(targetX-camera.position.x)*dt*4;
+camera.position.z+=(targetZ-camera.position.z)*dt*4;
+camera.position.y+=(7-camera.position.y)*dt*3;
+
+camera.lookAt(px,1.4,pz);
+}
+
+// Day / night
+const cycle=(Math.sin(time*.025)+1)/2;
+sun.intensity=.35+cycle*1.5;
+scene.background.setRGB(
+.05+cycle*.5,
+.09+cycle*.65,
+.18+cycle*.65
+);
+
+if(Math.floor(time/30)%2===0){
+document.getElementById("weather").textContent="☀️ နေ့ခင်း";
+}else{
+document.getElementById("weather").textContent="🌙 ည";
+}
+
+renderer.render(scene,camera);
+}
+
+const clock=new THREE.Clock();
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
