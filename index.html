@@ -1,746 +1,283 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>MYANMAR LIFE ONLINE — 3D WORLD</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MYANMAR LIFE ONLINE</title>
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;
- overflow:hidden;background:#82b8d8;
- font-family:Arial,sans-serif;
- touch-action:none;user-select:none;
-}
-#game{position:fixed;inset:0;overflow:hidden}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-
-#hud{
- position:absolute;inset:0;
- pointer-events:none;color:white;
-}
-.panel{
- background:rgba(13,25,40,.82);
- border:1px solid rgba(255,215,100,.7);
- border-radius:14px;padding:12px;
- backdrop-filter:blur(8px);
-}
-#playerInfo{
- position:absolute;top:14px;left:12px;
- font-size:12px;line-height:1.6;
-}
-#rightInfo{
- position:absolute;top:14px;right:12px;
- text-align:right;font-size:12px;
-}
-#joy{
- position:absolute;bottom:35px;left:25px;
- width:145px;height:145px;
- border:3px solid rgba(255,255,255,.55);
- background:rgba(255,255,255,.12);
- border-radius:50%;
- pointer-events:auto;
- touch-action:none;
-}
-#stick{
- position:absolute;left:50%;top:50%;
- width:58px;height:58px;
- transform:translate(-50%,-50%);
- border-radius:50%;
- background:rgba(255,255,255,.8);
- box-shadow:0 3px 15px #0005;
- pointer-events:none;
-}
-#buttons{
- position:absolute;right:18px;bottom:30px;
- display:flex;flex-direction:column;gap:12px;
- pointer-events:auto;
-}
-.btn{
- width:68px;height:68px;border-radius:50%;
- border:2px solid #e8c35b;
- background:rgba(15,29,44,.88);
- color:white;font-size:14px;
- display:flex;align-items:center;
- justify-content:center;
- touch-action:none;
- user-select:none;
- -webkit-user-select:none;
-}
-.btn:active{
- transform:scale(.94);
- background:rgba(42,65,88,.95);
-}
-#cameraHint{
- position:absolute;right:90px;bottom:145px;
- font-size:11px;color:white;
- background:#10223399;padding:8px;
- border-radius:10px;
- pointer-events:none;
-}
-#topBtns{
- position:absolute;right:12px;top:70px;
- display:flex;gap:8px;pointer-events:auto;
-}
-.smallbtn{
- background:#142536dd;color:white;
- border:1px solid #d6b44b;
- border-radius:10px;padding:10px;
- touch-action:manipulation;
-}
-#chatBox{
- display:none;position:absolute;
- left:10px;right:10px;bottom:195px;
- pointer-events:auto;
-}
-#chatLog{
- height:110px;overflow:auto;
- font-size:13px;color:white;
- background:#091725dd;padding:10px;
- border-radius:10px;margin-bottom:5px;
-}
-#chatInput{
- width:75%;padding:12px;border-radius:10px;
- border:0;background:#1a2c40;color:white;
-}
-#send{
- padding:12px;background:#d3ad46;
- border:0;border-radius:10px;
-}
-#loading{
- position:absolute;inset:0;
- display:flex;align-items:center;
- justify-content:center;
- background:#101e30;color:white;
- font-size:22px;z-index:10;
- text-align:center;
-}
-#crosshair{
- position:absolute;left:50%;top:50%;
- width:4px;height:4px;border-radius:50%;
- background:#fff8;
- pointer-events:none;
-}
-button{outline:none;-webkit-tap-highlight-color:transparent}
-
-@media(max-height:500px){
- #joy{width:125px;height:125px;bottom:18px;left:18px}
- #buttons{bottom:15px;right:14px;gap:8px}
- .btn{width:60px;height:60px}
- #cameraHint{bottom:115px}
- #playerInfo,#rightInfo{top:8px}
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151b20;color:white;font-family:Arial;touch-action:none}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{background:#121820dd;border:1px solid #53616d;border-radius:12px;padding:10px}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+#title{font-weight:bold;font-size:14px;color:#d9c18a}
+#status{font-size:11px;color:#9daab4;margin-top:4px}
+#mapinfo{position:absolute;top:65px;left:10px;font-size:11px}
+#controls{position:absolute;bottom:15px;left:0;right:0;height:150px;display:flex;justify-content:space-between;align-items:end;padding:0 20px}
+#joy{width:125px;height:125px;border-radius:50%;background:#29374499;border:2px solid #82909c66;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#c2d0db99;border:2px solid #ffffff66;left:37px;top:37px}
+#buttons{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.btn{width:58px;height:58px;border-radius:50%;background:#202d39dd;border:1px solid #778899;color:white;font-weight:bold;font-size:12px;touch-action:none}
+.btn.big{width:70px;height:70px;background:#77613ddd}
+#hint{position:absolute;bottom:175px;left:50%;transform:translateX(-50%);font-size:11px;color:#c0c8ce;background:#101820aa;padding:7px 12px;border-radius:20px;white-space:nowrap}
+#loading{position:fixed;inset:0;background:#111820;display:flex;align-items:center;justify-content:center;z-index:5;font-weight:bold;color:#d8c28c}
 </style>
 </head>
-
 <body>
-<div id="game"></div>
-
-<div id="loading">🇲🇲 MYANMAR LIFE ONLINE<br>Loading 3D World...</div>
-
-<div id="hud">
-
-<div id="playerInfo" class="panel">
-<b>🇲🇲 MYANMAR LIFE</b><br>
-Player : <span id="pname">Player</span><br>
-Level 1 · New Citizen<br>
-HP <span style="color:#76ff91">100 / 100</span>
+<div id="loading">LOADING MYANMAR WORLD...</div>
+<div id="ui">
+ <div id="top">
+  <div class="panel">
+   <div id="title">MYANMAR LIFE ONLINE</div>
+   <div id="status">Open World • Mobile Demo</div>
+  </div>
+  <button class="btn" id="day">DAY</button>
+ </div>
+ <div id="mapinfo" class="panel">Region: Myanmar<br>Map: Expanding World</div>
+ <div id="hint">Left joystick: Move • Drag screen: Camera</div>
+ <div id="controls">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="buttons">
+   <button class="btn" id="run">RUN</button>
+   <button class="btn" id="act">ACT</button>
+   <button class="btn big" id="jump">JUMP</button>
+  </div>
+ </div>
 </div>
 
-<div id="rightInfo" class="panel">
-<span id="clock">☀️ 08:00 AM</span><br>
-3D OPEN WORLD<br>
-FPS <span id="fps">60</span>
-</div>
-
-<div id="topBtns">
-<button class="smallbtn" id="dayBtn">☀️ Day</button>
-<button class="smallbtn" id="chatBtn">💬 Chat</button>
-</div>
-
-<div id="crosshair"></div>
-
-<div id="joy">
-<div id="stick"></div>
-</div>
-
-<div id="cameraHint">ညာဘက်ကို ဖိဆွဲ၍ Camera လှည့်ပါ</div>
-
-<div id="buttons">
-<button class="btn" id="runBtn">🏃 Run</button>
-<button class="btn" id="jumpBtn">⬆ Jump</button>
-<button class="btn" id="actBtn">👋 Action</button>
-</div>
-
-<div id="chatBox" class="panel">
-<div id="chatLog">Welcome to Myanmar Life Online!</div>
-<input id="chatInput" placeholder="Chat ရေးရန်..." />
-<button id="send">Send</button>
-</div>
-
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
 <script>
 (() => {
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x687782);
+scene.fog = new THREE.Fog(0x687782,100,420);
 
-const game=document.getElementById("game");
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x82c4e7);
-scene.fog=new THREE.Fog(0x82c4e7,100,260);
-
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,.1,500
-);
-
-const renderer=new THREE.WebGLRenderer({
- antialias:true,alpha:false
-});
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
+const renderer = new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-game.appendChild(renderer.domElement);
+renderer.toneMappingExposure=.78;
+document.body.appendChild(renderer.domElement);
 
-// LIGHTING
-scene.add(new THREE.HemisphereLight(0xc9e7ff,0x59613a,1.7));
-
-const sun=new THREE.DirectionalLight(0xffe6b9,2.1);
-sun.position.set(-50,90,35);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-90;
-sun.shadow.camera.right=90;
-sun.shadow.camera.top=90;
-sun.shadow.camera.bottom=-90;
+scene.add(new THREE.HemisphereLight(0xb9c7d0,0x35402f,1.15));
+const sun=new THREE.DirectionalLight(0xffe2bb,.85);
+sun.position.set(-80,120,60);
 scene.add(sun);
 
-// MATERIALS
-function mat(color,roughness=.85){
- return new THREE.MeshStandardMaterial({
-  color,roughness
- });
+const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:1});
+const grass=mat(0x526b4c),road=mat(0x353b3d),roadline=mat(0x77766d);
+const houseMats=[mat(0x77756b),mat(0x8c6b52),mat(0x777d7c),mat(0x9b8b72)];
+const roofMats=[mat(0x55463c),mat(0x6a3931),mat(0x4c555b)];
+const treeMat=mat(0x304b31),trunkMat=mat(0x49392c);
+const waterMat=new THREE.MeshStandardMaterial({color:0x344e62,roughness:.3});
+const groundGeo=new THREE.PlaneGeometry(200,200);
+const chunks=new Map();
+const chunkSize=100;
+let day=true;
+
+function hash(x,z){
+ let n=Math.sin(x*127.1+z*311.7)*43758.5453;
+ return n-Math.floor(n);
 }
-
-const grassMat=mat(0x628b4b);
-const roadMat=mat(0x444c51);
-const concrete=mat(0xbab9ad);
-const wallMat=mat(0xb69b70);
-const roofMat=mat(0x70412c);
-const darkMat=mat(0x352b24);
-const leafMat=mat(0x34763b);
-const leafMat2=mat(0x568b43);
-
-// BOX HELPER
-function box(w,h,d,material,x,y,z,parent=scene){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
+function box(x,y,z,sx,sy,sz,m){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);
+ o.position.set(x,y,z);scene.add(o);return o;
 }
-
-// GROUND
-box(400,1,400,grassMat,0,-.6,0);
-
-// ROAD
-box(13,.12,320,roadMat,0,.03,0);
-
-for(let z=-150;z<150;z+=12){
- box(.22,.03,5,mat(0xd8d0a6),0,.1,z);
+function makeHouse(x,z,r){
+ let w=5+r*5,d=5+r*4,h=4+r*3;
+ box(x,h/2,z,w,h,d,houseMats[Math.floor(r*4)%4]);
+ box(x,h+.5,z,w+1,1,d+1,roofMats[Math.floor(r*3)%3]);
+ box(x,h/2,z-d/2-.03,1.2,2,.1,mat(0x40372c));
 }
+function makeTree(x,z,r){
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,3,5),trunkMat);
+ t.position.set(x,1.5,z);scene.add(t);
+ const c=new THREE.Mesh(new THREE.ConeGeometry(2.2+r*2,5+r*2,6),treeMat);
+ c.position.set(x,5,z);scene.add(c);
+}
+function makeChunk(cx,cz){
+ const key=cx+","+cz;
+ if(chunks.has(key))return;
+ const group=new THREE.Group();
+ const seed=hash(cx,cz);
+ const town=seed>.56;
+ const river=hash(cx+19,cz-8)>.86;
+ const terrain= new THREE.Mesh(groundGeo,grass);
+ terrain.rotation.x=-Math.PI/2;
+ terrain.position.set(cx*chunkSize,0,cz*chunkSize);
+ group.add(terrain);
 
-// ROAD SIDE WALK
-box(2,.2,300,concrete,8,.08,0);
-box(2,.2,300,concrete,-8,.08,0);
-
-// HOUSES
-function house(x,z,scale=1){
-
- const g=new THREE.Group();
- scene.add(g);
- g.position.set(x,0,z);
- g.scale.setScalar(scale);
-
- box(10,.5,9,concrete,0,.25,0,g);
- box(9,5,8,wallMat,0,3,0,g);
-
- const roof1=new THREE.Mesh(
-  new THREE.BoxGeometry(5.8,.35,9.5),roofMat
- );
- roof1.position.set(-2.2,6,0);
- roof1.rotation.z=-.55;
- g.add(roof1);
-
- const roof2=new THREE.Mesh(
-  new THREE.BoxGeometry(5.8,.35,9.5),roofMat
- );
- roof2.position.set(2.2,6,0);
- roof2.rotation.z=.55;
- g.add(roof2);
-
- box(1.7,3,.18,darkMat,0,1.75,4.1,g);
-
- for(let xw of [-3,3]){
-  box(1.5,1.5,.2,mat(0x5b9eb6,.25),xw,3.3,4.1,g);
-  box(1.65,.12,.25,darkMat,xw,3.3,4.2,g);
-  box(.12,1.65,.25,darkMat,xw,3.3,4.2,g);
+ // Main regional roads
+ if(hash(cx,cz+4)>.35){
+  const r=new THREE.Mesh(new THREE.PlaneGeometry(14,chunkSize),road);
+  r.rotation.x=-Math.PI/2;
+  r.position.set(cx*chunkSize,.025,cz*chunkSize);
+  group.add(r);
  }
-
- box(1.7,1.5,.15,mat(0x4c90a7,.25),4.6,3,-1,g);
-
- return g;
-}
-
-for(let z=-70;z<=100;z+=30){
- house(18,z,.9);
- house(-19,z,1);
-}
-
-// TREES
-function tree(x,z,size=1){
-
- const g=new THREE.Group();
- g.position.set(x,0,z);
- g.scale.setScalar(size);
- scene.add(g);
-
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.55,4,7),
-  mat(0x60432b)
- );
- trunk.position.y=2;
- trunk.castShadow=true;
- g.add(trunk);
-
- for(let i=0;i<4;i++){
-  const crown=new THREE.Mesh(
-   new THREE.IcosahedronGeometry(2.4-i*.2,1),
-   i%2?leafMat:leafMat2
-  );
-  crown.position.set(
-   Math.sin(i*2)*.7,
-   4.3+i*.65,
-   Math.cos(i*2)*.7
-  );
-  crown.scale.set(1,1.15,1);
-  crown.castShadow=true;
-  g.add(crown);
+ if(hash(cx+4,cz)>.45){
+  const r=new THREE.Mesh(new THREE.PlaneGeometry(chunkSize,12),road);
+  r.rotation.x=-Math.PI/2;
+  r.position.set(cx*chunkSize,.03,cz*chunkSize);
+  group.add(r);
  }
-
- return g;
-}
-
-for(let i=0;i<90;i++){
- let x=(Math.random()-.5)*230;
- let z=(Math.random()-.5)*260;
-
- if(Math.abs(x)<13) x+=Math.sign(x||1)*20;
-
- tree(x,z,.65+Math.random()*.7);
-}
-
-// DISTANT HILLS
-for(let i=0;i<18;i++){
- const hill=new THREE.Mesh(
-  new THREE.ConeGeometry(22+Math.random()*15,
-  25+Math.random()*25,6),
-  mat(0x718f68)
- );
- hill.position.set(
-  (Math.random()-.5)*330,
-  8,
-  -150-Math.random()*100
- );
- scene.add(hill);
-}
-
-// CHARACTER
-const player=new THREE.Group();
-scene.add(player);
-
-const skin=mat(0xd6a77e);
-const shirt=mat(0x2369c1);
-const pants=mat(0x252d3a);
-const shoes=mat(0x171c22);
-const hair=mat(0x38271e);
-
-function limb(parent,w,h,d,m,x,y,z){
- return box(w,h,d,m,x,y,z,parent);
-}
-
-limb(player,1.1,1.5,.65,shirt,0,2.2,0);
-limb(player,.3,.3,.3,skin,0,3.05,0);
-
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.48,16,12),
- skin
-);
-head.position.set(0,3.65,0);
-head.castShadow=true;
-player.add(head);
-
-const hairmesh=new THREE.Mesh(
- new THREE.SphereGeometry(.49,12,8,0,Math.PI*2,0,Math.PI*.5),
- hair
-);
-hairmesh.position.set(0,3.84,0);
-player.add(hairmesh);
-
-// EYES
-for(let x of [-.16,.16]){
- const eye=new THREE.Mesh(
-  new THREE.SphereGeometry(.06,8,8),
-  mat(0x24201b,.3)
- );
- eye.position.set(x,3.7,.43);
- player.add(eye);
-}
-
-// ARMS
-const leftArm=new THREE.Group();
-leftArm.position.set(-.7,2.75,0);
-player.add(leftArm);
-limb(leftArm,.32,1,.35,shirt,0,-.45,0);
-limb(leftArm,.28,.4,.28,skin,0,-1.05,0);
-
-const rightArm=new THREE.Group();
-rightArm.position.set(.7,2.75,0);
-player.add(rightArm);
-limb(rightArm,.32,1,.35,shirt,0,-.45,0);
-limb(rightArm,.28,.4,.28,skin,0,-1.05,0);
-
-// LEGS
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.3,1.5,0);
-player.add(leftLeg);
-limb(leftLeg,.42,1.25,.42,pants,0,-.6,0);
-limb(leftLeg,.43,.3,.6,shoes,0,-1.35,.1);
-
-const rightLeg=new THREE.Group();
-rightLeg.position.set(.3,1.5,0);
-player.add(rightLeg);
-limb(rightLeg,.42,1.25,.42,pants,0,-.6,0);
-limb(rightLeg,.43,.3,.6,shoes,0,-1.35,.1);
-
-player.position.set(0,0,12);
-
-// CAMERA CONTROL
-let yaw=0;
-let pitch=.28;
-let camDist=8;
-let camTarget=new THREE.Vector3();
-
-let cameraPointer=null;
-let lastX=0,lastY=0;
-
-// CAMERA SENSITIVITY
-const CAMERA_SENSITIVITY=.012;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.clientX<innerWidth*.42)return;
-
- cameraPointer=e.pointerId;
- lastX=e.clientX;
- lastY=e.clientY;
-
- renderer.domElement.setPointerCapture(e.pointerId);
- e.preventDefault();
-});
-
-renderer.domElement.addEventListener("pointermove",e=>{
- if(cameraPointer!==e.pointerId)return;
-
- let dx=e.clientX-lastX;
- let dy=e.clientY-lastY;
-
- yaw-=dx*CAMERA_SENSITIVITY;
- pitch=Math.max(-.1,Math.min(1.05,
-  pitch+dy*CAMERA_SENSITIVITY*.55
- ));
-
- lastX=e.clientX;
- lastY=e.clientY;
- e.preventDefault();
-});
-
-renderer.domElement.addEventListener("pointerup",e=>{
- if(cameraPointer===e.pointerId)cameraPointer=null;
-});
-
-renderer.domElement.addEventListener("pointercancel",()=>{
- cameraPointer=null;
-});
-
-// JOYSTICK
-const joy=document.getElementById("joy");
-const stick=document.getElementById("stick");
-
-let joyPointer=null;
-let moveX=0;
-let moveY=0;
-
-joy.addEventListener("pointerdown",e=>{
- if(joyPointer!==null)return;
-
- joyPointer=e.pointerId;
- joy.setPointerCapture(e.pointerId);
- updateJoy(e);
- e.preventDefault();
-});
-
-joy.addEventListener("pointermove",e=>{
- if(joyPointer===e.pointerId){
-  updateJoy(e);
-  e.preventDefault();
+ // River or lake segments
+ if(river){
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(22,chunkSize),waterMat);
+  w.rotation.x=-Math.PI/2;
+  w.position.set(cx*chunkSize,.04,cz*chunkSize);
+  group.add(w);
  }
-});
-
-function updateJoy(e){
- const r=joy.getBoundingClientRect();
-
- let x=e.clientX-(r.left+r.width/2);
- let y=e.clientY-(r.top+r.height/2);
-
- const max=50;
- let d=Math.sqrt(x*x+y*y);
-
- if(d>max){
-  x=x/d*max;
-  y=y/d*max;
+ // Village and town buildings
+ const count=town?32:12;
+ for(let i=0;i<count;i++){
+  const rx=(hash(i,cx+cz)*80)-40;
+  const rz=(hash(i+6,cz-cx)*80)-40;
+  if(Math.abs(rx)<12||Math.abs(rz)<12)continue;
+  const x=cx*chunkSize+rx,z=cz*chunkSize+rz;
+  const r=hash(i+9,cx*cz+1);
+  const w=3+r*5,d=3+r*4,h=3+r*5;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),houseMats[Math.floor(r*4)]);
+  body.position.set(x,h/2,z);group.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,1,d+1),roofMats[Math.floor(r*3)]);
+  roof.position.set(x,h+.5,z);group.add(roof);
  }
-
- moveX=x/max;
- moveY=y/max;
-
- stick.style.left=(50+x/r.width*100)+"%";
- stick.style.top=(50+y/r.height*100)+"%";
+ // Trees and countryside
+ for(let i=0;i<35;i++){
+  const rx=hash(i+15,cx+1)*95-47;
+  const rz=hash(i+24,cz+1)*95-47;
+  if(Math.abs(rx)<15||Math.abs(rz)<15)continue;
+  const x=cx*chunkSize+rx,z=cz*chunkSize+rz;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.4,2.5,5),trunkMat);
+  trunk.position.set(x,1.25,z);group.add(trunk);
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,5,6),treeMat);
+  crown.position.set(x,4,z);group.add(crown);
+ }
+ scene.add(group);
+ chunks.set(key,group);
 }
-
-function resetJoy(e){
- if(e && joyPointer!==e.pointerId)return;
-
- joyPointer=null;
- moveX=0;
- moveY=0;
-
- stick.style.left="50%";
- stick.style.top="50%";
-}
-
-joy.addEventListener("pointerup",resetJoy);
-joy.addEventListener("pointercancel",resetJoy);
-joy.addEventListener("lostpointercapture",()=>{
- resetJoy();
-});
-
-// RUN
-let running=false;
-
-const runBtn=document.getElementById("runBtn");
-
-runBtn.addEventListener("pointerdown",e=>{
- e.preventDefault();
- running=!running;
-
- runBtn.textContent=running?"🚶 Walk":"🏃 Run";
-});
-
-// JUMP
-let jumpVel=0;
-let grounded=true;
-
-const jumpBtn=document.getElementById("jumpBtn");
-
-jumpBtn.addEventListener("pointerdown",e=>{
- e.preventDefault();
-
- if(grounded){
-  jumpVel=7;
-  grounded=false;
- }
-});
-
-// ACTION
-const actBtn=document.getElementById("actBtn");
-
-actBtn.addEventListener("pointerdown",e=>{
- e.preventDefault();
-
- rightArm.rotation.x=-1.8;
-
- setTimeout(()=>{
-  rightArm.rotation.x=0;
- },600);
-});
-
-// CHAT
-const chatBox=document.getElementById("chatBox");
-
-document.getElementById("chatBtn").onclick=()=>{
- chatBox.style.display=
- chatBox.style.display==="block"?"none":"block";
-};
-
-document.getElementById("send").onclick=()=>{
- const input=document.getElementById("chatInput");
-
- if(!input.value.trim())return;
-
- const log=document.getElementById("chatLog");
-
- log.innerHTML+="<br>Player: "+
- input.value.replace(/</g,"&lt;");
-
- input.value="";
- log.scrollTop=log.scrollHeight;
-};
-
-// DAY NIGHT
-let night=false;
-
-document.getElementById("dayBtn").onclick=()=>{
- night=!night;
-
- if(night){
-  scene.background.set(0x111c36);
-  scene.fog.color.set(0x111c36);
-  sun.intensity=.35;
-
-  document.getElementById("dayBtn").textContent="🌙 Night";
- }else{
-  scene.background.set(0x82c4e7);
-  scene.fog.color.set(0x82c4e7);
-  sun.intensity=2.1;
-
-  document.getElementById("dayBtn").textContent="☀️ Day";
- }
-};
-
-// CAMERA FOLLOW
-function updateCamera(){
-
- camTarget.set(
-  player.position.x,
-  player.position.y+2.6,
-  player.position.z
- );
-
- const horizontal=Math.cos(pitch)*camDist;
-
- camera.position.set(
-  camTarget.x+Math.sin(yaw)*horizontal,
-  camTarget.y+Math.sin(pitch)*camDist,
-  camTarget.z+Math.cos(yaw)*horizontal
- );
-
- camera.lookAt(camTarget);
-}
-
-// MOVEMENT
-const clock=new THREE.Clock();
-
-let walkTime=0;
-let fpsTime=0;
-let frames=0;
-
-function animate(){
-
- requestAnimationFrame(animate);
-
- const dt=Math.min(clock.getDelta(),.04);
- walkTime+=dt;
-
- const speed=running?11:5.5;
-
- // JOYSTICK INPUT
- // အပေါ်တွန်း = ရှေ့သွား
- // အောက်တွန်း = နောက်ပြန်သွား
- let forward=-moveY;
- let side=moveX;
-
- let len=Math.sqrt(forward*forward+side*side);
-
- if(len>1){
-  forward/=len;
-  side/=len;
- }
-
- // CAMERA-RELATIVE MOVEMENT
- // Camera yaw=0 ဖြစ်ရင် ရှေ့သွားတာ -Z ဖြစ်ရမယ်
- let dx=side*Math.cos(yaw)-forward*Math.sin(yaw);
- let dz=side*Math.sin(yaw)-forward*Math.cos(yaw);
-
- player.position.x+=dx*speed*dt;
- player.position.z+=dz*speed*dt;
-
- // CHARACTER FACE DIRECTION
- if(len>.1){
-  player.rotation.y=Math.atan2(dx,dz);
-
-  const swing=Math.sin(walkTime*10)*(running?.8:.45);
-
-  leftLeg.rotation.x=swing;
-  rightLeg.rotation.x=-swing;
-
-  leftArm.rotation.x=-swing;
-  rightArm.rotation.x=swing;
- }else{
-  leftLeg.rotation.x*=.8;
-  rightLeg.rotation.x*=.8;
-  leftArm.rotation.x*=.8;
-  rightArm.rotation.x*=.8;
- }
-
- // JUMP
- if(!grounded){
-  player.position.y+=jumpVel*dt;
-  jumpVel-=18*dt;
-
-  if(player.position.y<=0){
-   player.position.y=0;
-   jumpVel=0;
-   grounded=true;
+function updateChunks(){
+ const cx=Math.floor(player.position.x/chunkSize);
+ const cz=Math.floor(player.position.z/chunkSize);
+ for(let x=cx-2;x<=cx+2;x++)
+ for(let z=cz-2;z<=cz+2;z++)makeChunk(x,z);
+ for(const [key,g] of chunks){
+  const [x,z]=key.split(",").map(Number);
+  if(Math.abs(x-cx)>3||Math.abs(z-cz)>3){
+   scene.remove(g);chunks.delete(key);
   }
  }
-
- // CAMERA
- updateCamera();
-
- renderer.render(scene,camera);
-
- frames++;
- fpsTime+=dt;
-
- if(fpsTime>1){
-  document.getElementById("fps").textContent=frames;
-
-  frames=0;
-  fpsTime=0;
- }
 }
 
-window.addEventListener("resize",()=>{
+// Simple player character
+const player=new THREE.Group();
+const skin=mat(0xb18a70),shirt=mat(0x52677a),pants=mat(0x303b48);
+const body=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,.6),shirt);
+body.position.y=1.8;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,8,8),skin);
+head.position.y=2.9;player.add(head);
+const legs=[];
+for(let i=0;i<2;i++){
+ const l=new THREE.Mesh(new THREE.BoxGeometry(.35,1,.4),pants);
+ l.position.set(i===0?-.25:.25,.8,0);player.add(l);legs.push(l);
+}
+const arms=[];
+for(let i=0;i<2;i++){
+ const a=new THREE.Mesh(new THREE.BoxGeometry(.3,1,.3),skin);
+ a.position.set(i===0?-.7:.7,1.8,0);player.add(a);arms.push(a);
+}
+player.position.set(0,0,0);scene.add(player);
+
+let yaw=0,pitch=.25,moveX=0,moveY=0,running=false,vy=0,onGround=true;
+let camDrag=false,lastX=0,lastY=0;
+const joy=document.getElementById("joy"),knob=document.getElementById("knob");
+let joyId=null;
+joy.addEventListener("pointerdown",e=>{
+ joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);
+});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyMove(e){
+ const r=joy.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ const max=40,d=Math.hypot(x,y);
+ if(d>max){x=x/d*max;y=y/d*max}
+ knob.style.left=(37+x)+"px";knob.style.top=(37+y)+"px";
+ moveX=x/max;moveY=y/max;
+}
+function joyEnd(e){
+ if(e.pointerId!==joyId)return;
+ joyId=null;moveX=moveY=0;knob.style.left="37px";knob.style.top="37px";
+}
+joy.addEventListener("pointerup",joyEnd);
+joy.addEventListener("pointercancel",joyEnd);
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.clientX<150&&e.clientY>innerHeight-170)return;
+ camDrag=true;lastX=e.clientX;lastY=e.clientY;
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!camDrag)return;
+ yaw-=(e.clientX-lastX)*.009;
+ pitch+=(e.clientY-lastY)*.004;
+ pitch=Math.max(-.1,Math.min(.8,pitch));
+ lastX=e.clientX;lastY=e.clientY;
+});
+renderer.domElement.addEventListener("pointerup",()=>camDrag=false);
+renderer.domElement.addEventListener("pointercancel",()=>camDrag=false);
+
+document.getElementById("run").onclick=()=>running=!running;
+document.getElementById("jump").onclick=()=>{
+ if(onGround){vy=9;onGround=false}
+};
+document.getElementById("act").onclick=()=>{
+ document.getElementById("status").textContent="Action!";
+ setTimeout(()=>document.getElementById("status").textContent="Open World • Mobile Demo",1000);
+};
+document.getElementById("day").onclick=()=>{
+ day=!day;
+ scene.background.set(day?0x687782:0x171d2a);
+ scene.fog.color.set(day?0x687782:0x171d2a);
+ sun.intensity=day?.85:.22;
+ document.getElementById("day").textContent=day?"DAY":"NIGHT";
+};
+
+let last=performance.now(),steps=0;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ const speed=running?15:7;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ player.position.addScaledVector(forward,-moveY*speed*dt);
+ player.position.addScaledVector(right,moveX*speed*dt);
+ vy-=22*dt;player.position.y+=vy*dt;
+ if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
+ player.rotation.y=yaw;
+ const moving=Math.abs(moveX)+Math.abs(moveY)>.1;
+ steps+=dt*(moving?9:0);
+ legs[0].rotation.x=Math.sin(steps)*.7;
+ legs[1].rotation.x=-Math.sin(steps)*.7;
+ arms[0].rotation.x=-Math.sin(steps)*.5;
+ arms[1].rotation.x=Math.sin(steps)*.5;
+
+ camera.position.set(
+ player.position.x+Math.sin(yaw)*18,
+ player.position.y+9+pitch*10,
+ player.position.z+Math.cos(yaw)*18
+ );
+ camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+ updateChunks();
+ renderer.render(scene,camera);
+}
+updateChunks();
+requestAnimationFrame(animate);
+addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
-
-setTimeout(()=>{
- document.getElementById("loading").style.display="none";
-},1200);
-
-animate();
-
+setTimeout(()=>document.getElementById("loading").remove(),1200);
 })();
 </script>
 </body>
