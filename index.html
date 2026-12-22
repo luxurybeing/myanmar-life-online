@@ -3,745 +3,663 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MYANMAR LIFE ONLINE V2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MYANMAR LIFE ONLINE — 3D WORLD</title>
 
 <style>
 *{box-sizing:border-box}
 html,body{
-margin:0;width:100%;height:100%;
-overflow:hidden;background:#87b7d4;
-font-family:Arial,sans-serif;
-touch-action:none;user-select:none;color:white
+ margin:0;width:100%;height:100%;
+ overflow:hidden;background:#82b8d8;
+ font-family:Arial,sans-serif;
+ touch-action:none;user-select:none;
 }
-#game{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%}
+#game{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 
 #hud{
-position:fixed;inset:0;pointer-events:none
+ position:absolute;inset:0;
+ pointer-events:none;color:white;
 }
 .panel{
-background:rgba(12,25,39,.82);
-border:1px solid rgba(255,215,100,.7);
-border-radius:14px;padding:10px 15px;
-backdrop-filter:blur(5px)
+ background:rgba(13,25,40,.82);
+ border:1px solid rgba(255,215,100,.7);
+ border-radius:14px;padding:12px;
+ backdrop-filter:blur(8px);
 }
 #playerInfo{
-position:absolute;top:12px;left:12px;
-font-size:13px
+ position:absolute;top:14px;left:12px;
+ font-size:12px;line-height:1.6;
 }
-#weather{
-position:absolute;top:12px;right:12px;
-pointer-events:auto
+#rightInfo{
+ position:absolute;top:14px;right:12px;
+ text-align:right;font-size:12px;
 }
-#actions{
-position:absolute;right:15px;top:45%;
-display:flex;flex-direction:column;gap:12px;
-pointer-events:auto
-}
-.action{
-width:65px;height:65px;border-radius:50%;
-background:rgba(16,31,46,.88);
-border:2px solid #d5b44c;color:white;
-font-size:14px
-}
-#chatBox{
-position:absolute;left:12px;top:50%;
-width:210px;max-width:35vw;
-pointer-events:auto
-}
-#messages{
-font-size:12px;line-height:1.5;
-max-height:90px;overflow:hidden;
-margin-bottom:5px
-}
-#chatInput{
-width:75%;background:#172a3e;
-color:white;border:1px solid #596e85;
-border-radius:8px;padding:8px
-}
-#send{
-background:#c9a344;border:0;
-border-radius:8px;padding:8px
-}
-#joystick{
-position:absolute;right:28px;bottom:25px;
-width:125px;height:125px;
-border-radius:50%;
-background:rgba(180,200,215,.18);
-border:2px solid rgba(230,240,255,.55);
-pointer-events:auto;touch-action:none
+#joy{
+ position:absolute;bottom:35px;left:25px;
+ width:145px;height:145px;
+ border:3px solid rgba(255,255,255,.55);
+ background:rgba(255,255,255,.12);
+ border-radius:50%;
+ pointer-events:auto;
+ touch-action:none;
 }
 #stick{
-position:absolute;left:50%;top:50%;
-width:52px;height:52px;border-radius:50%;
-transform:translate(-50%,-50%);
-background:rgba(240,245,250,.85);
-border:2px solid white;
-box-shadow:0 2px 10px #0005
+ position:absolute;left:50%;top:50%;
+ width:58px;height:58px;
+ transform:translate(-50%,-50%);
+ border-radius:50%;
+ background:rgba(255,255,255,.8);
+ box-shadow:0 3px 15px #0005;
+}
+#buttons{
+ position:absolute;right:18px;bottom:30px;
+ display:flex;flex-direction:column;gap:12px;
+ pointer-events:auto;
+}
+.btn{
+ width:68px;height:68px;border-radius:50%;
+ border:2px solid #e8c35b;
+ background:rgba(15,29,44,.88);
+ color:white;font-size:14px;
+ display:flex;align-items:center;
+ justify-content:center;
+ touch-action:manipulation;
 }
 #cameraHint{
-position:absolute;left:50%;bottom:16px;
-transform:translateX(-50%);
-font-size:11px;color:#ffffff99
+ position:absolute;right:90px;bottom:145px;
+ font-size:11px;color:white;
+ background:#10223399;padding:8px;
+ border-radius:10px;
+}
+#topBtns{
+ position:absolute;right:12px;top:70px;
+ display:flex;gap:8px;pointer-events:auto;
+}
+.smallbtn{
+ background:#142536dd;color:white;
+ border:1px solid #d6b44b;
+ border-radius:10px;padding:10px;
+}
+#chatBox{
+ display:none;position:absolute;
+ left:10px;right:10px;bottom:195px;
+ pointer-events:auto;
+}
+#chatLog{
+ height:110px;overflow:auto;
+ font-size:13px;color:white;
+ background:#091725dd;padding:10px;
+ border-radius:10px;margin-bottom:5px;
+}
+#chatInput{
+ width:75%;padding:12px;border-radius:10px;
+ border:0;background:#1a2c40;color:white;
+}
+#send{
+ padding:12px;background:#d3ad46;
+ border:0;border-radius:10px;
 }
 #loading{
-position:fixed;inset:0;
-display:flex;align-items:center;
-justify-content:center;
-background:#101f2c;z-index:10;
-font-size:20px
+ position:absolute;inset:0;
+ display:flex;align-items:center;
+ justify-content:center;
+ background:#101e30;color:white;
+ font-size:22px;z-index:10;
 }
-#start{
-position:fixed;inset:0;
-display:flex;align-items:center;
-justify-content:center;
-background:linear-gradient(#17344c,#101c2c);
-z-index:9
-}
-#startCard{
-width:90%;max-width:420px;
-padding:28px;border:1px solid #d6b44d;
-border-radius:20px;background:#102234;
-text-align:center
-}
-#startCard h1{color:#f0d26c;font-size:25px}
-#startCard input,#startCard select{
-width:100%;padding:13px;margin:8px 0;
-border-radius:9px;background:#1a3045;
-color:white;border:1px solid #50667b
-}
-#startBtn{
-width:100%;padding:16px;
-background:#c5a03e;border:0;border-radius:10px;
-font-size:17px;font-weight:bold
-}
-#rotate{
-display:none;position:fixed;inset:0;
-background:#102234;z-index:20;
-align-items:center;justify-content:center;
-text-align:center
-}
-@media(orientation:portrait){
-#rotate{display:flex}
+#crosshair{
+ position:absolute;left:50%;top:50%;
+ width:4px;height:4px;border-radius:50%;
+ background:#fff8;
 }
 </style>
 </head>
 
 <body>
 <div id="game"></div>
-<div id="loading">MYANMAR LIFE ONLINE</div>
 
-<div id="start">
-<div id="startCard">
-<h1>🇲🇲 MYANMAR LIFE ONLINE</h1>
-<p>Mobile Open World • Life Simulator</p>
-<input id="name" maxlength="16" placeholder="Character နာမည်">
-<select id="zone">
-<option value="0">မြန်မာမြို့လေး</option>
-<option value="1">တောင်ပေါ်ရွာ</option>
-<option value="2">မြစ်ကမ်းရွာ</option>
-</select>
-<select id="avatar">
-<option value="0">အပြာရောင်ဝတ်စုံ</option>
-<option value="1">အစိမ်းရောင်ဝတ်စုံ</option>
-<option value="2">အနီရောင်ဝတ်စုံ</option>
-</select>
-<button id="startBtn">WORLD ထဲဝင်မယ်</button>
-<p style="color:#9eb2c5;font-size:12px">
-Smooth Mobile Graphics • V2
-</p>
-</div>
-</div>
-
-<div id="rotate">
-<div>📱<br><br>ဖုန်းကို Landscape လှည့်ပြီး ဆော့ပါ</div>
-</div>
+<div id="loading">MYANMAR LIFE ONLINE<br>Loading 3D World...</div>
 
 <div id="hud">
-<div id="playerInfo" class="panel">Player • Online Prototype</div>
 
-<button id="weather" class="panel">☀️ နေ့ခင်း</button>
-
-<div id="actions">
-<button class="action" id="greet">👋<br>နှုတ်ဆက်</button>
-<button class="action" id="chatToggle">💬<br>Chat</button>
+<div id="playerInfo" class="panel">
+<b>🇲🇲 MYANMAR LIFE</b><br>
+Player : <span id="pname">Player</span><br>
+Level 1 · New Citizen<br>
+HP <span style="color:#76ff91">100 / 100</span>
 </div>
 
-<div id="chatBox" class="panel">
-<div id="messages">မြို့လေးထဲကို ကြိုဆိုပါတယ်။</div>
-<input id="chatInput" placeholder="စာရေးပါ..." maxlength="80">
-<button id="send">➤</button>
+<div id="rightInfo" class="panel">
+<span id="clock">☀️ 08:00 AM</span><br>
+3D OPEN WORLD<br>
+FPS <span id="fps">60</span>
 </div>
 
-<div id="joystick">
+<div id="topBtns">
+<button class="smallbtn" id="dayBtn">☀️ Day</button>
+<button class="smallbtn" id="chatBtn">💬 Chat</button>
+</div>
+
+<div id="crosshair"></div>
+
+<div id="joy">
 <div id="stick"></div>
 </div>
 
-<div id="cameraHint">ဘယ်ဘက် Screen ကို ဆွဲပြီး Camera လှည့်ပါ</div>
+<div id="cameraHint">ညာဘက်ကို ဖိဆွဲ၍ Camera လှည့်ပါ</div>
+
+<div id="buttons">
+<button class="btn" id="runBtn">🏃 Run</button>
+<button class="btn" id="jumpBtn">⬆ Jump</button>
+<button class="btn" id="actBtn">👋 Action</button>
+</div>
+
+<div id="chatBox" class="panel">
+<div id="chatLog">Welcome to Myanmar Life Online!</div>
+<input id="chatInput" placeholder="Chat ရေးရန်..." />
+<button id="send">Send</button>
+</div>
+
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
 (() => {
-const $ = id => document.getElementById(id);
 
-let scene,camera,renderer;
-let player,clock;
-let started=false,night=false;
-let joystick={x:0,y:0};
-let moveTouch=null;
-let cameraTouch=null;
-let cameraX=0,cameraY=0;
-let camDist=8;
-let playerSpeed=5.5;
-let trees=[],lamps=[],npcs=[],cars=[];
-let keys={};
-let playerName="Player";
-let playerColor=0x3278df;
-let zone=0;
+const game=document.getElementById("game");
 
-const mat=(color,rough=.9)=>{
-return new THREE.MeshStandardMaterial({
-color,roughness:rough
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x82c4e7);
+scene.fog=new THREE.Fog(0x82c4e7,100,260);
+
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,500
+);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,alpha:false
 });
-};
-
-function box(w,h,d,m,x,y,z){
-const o=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),m
-);
-o.position.set(x,y,z);
-o.castShadow=false;
-o.receiveShadow=true;
-scene.add(o);
-return o;
-}
-
-function sphere(r,m,x,y,z){
-const o=new THREE.Mesh(
-new THREE.SphereGeometry(r,12,10),m
-);
-o.position.set(x,y,z);
-scene.add(o);
-return o;
-}
-
-function cylinder(r1,r2,h,m,x,y,z,n=8){
-const o=new THREE.Mesh(
-new THREE.CylinderGeometry(r1,r2,h,n),m
-);
-o.position.set(x,y,z);
-scene.add(o);
-return o;
-}
-
-function makeTree(x,z,scale=1){
-const trunk=mat(0x65462e);
-const leaves=[
-mat(0x3e7544),mat(0x4d8750),mat(0x538b48)
-];
-
-const t=new THREE.Group();
-const stem=new THREE.Mesh(
-new THREE.CylinderGeometry(.13,.2,1.8,7),
-trunk
-);
-stem.position.y=.9;
-t.add(stem);
-
-for(let i=0;i<4;i++){
-const leaf=new THREE.Mesh(
-new THREE.IcosahedronGeometry(.8,1),
-leaves[i%3]
-);
-leaf.position.set(
-(i%2)*.35,
-1.6+i*.38,
-Math.floor(i/2)*.3
-);
-leaf.scale.set(1.2,1,.95);
-t.add(leaf);
-}
-t.position.set(x,0,z);
-t.scale.setScalar(scale);
-scene.add(t);
-trees.push(t);
-}
-
-function makeHouse(x,z,rot=0){
-const g=new THREE.Group();
-
-const wall=mat(0xb9a17c);
-const dark=mat(0x503b2d);
-const roof=mat(0x874c36);
-const door=mat(0x483a2d);
-const windowM=mat(0x75b5c8,.35);
-
-const base=new THREE.Mesh(
-new THREE.BoxGeometry(4,2.1,3.5),wall
-);
-base.position.y=1.05;
-g.add(base);
-
-const roofMesh=new THREE.Mesh(
-new THREE.ConeGeometry(3.2,1.5,4),
-roof
-);
-roofMesh.position.y=2.8;
-roofMesh.rotation.y=Math.PI/4;
-g.add(roofMesh);
-
-const d=new THREE.Mesh(
-new THREE.BoxGeometry(.65,1.35,.08),door
-);
-d.position.set(0,.68,1.78);
-g.add(d);
-
-for(let s of [-1,1]){
-const win=new THREE.Mesh(
-new THREE.BoxGeometry(.8,.65,.1),windowM
-);
-win.position.set(s*1.25,1.25,1.78);
-g.add(win);
-}
-
-g.position.set(x,0,z);
-g.rotation.y=rot;
-scene.add(g);
-}
-
-function makeRoad(){
-const asphalt=mat(0x42484b);
-const white=mat(0xc9c9b8);
-const shoulder=mat(0x777e70);
-
-box(10,.12,180,asphalt,0,.03,0);
-box(1,.13,180,shoulder,-5.5,.04,0);
-box(1,.13,180,shoulder,5.5,.04,0);
-
-for(let z=-85;z<85;z+=9){
-box(.12,.14,4,white,0,.1,z);
-}
-}
-
-function makeCar(x,z,color){
-const g=new THREE.Group();
-const body=mat(color,.55);
-const glass=mat(0x243b50,.3);
-const tire=mat(0x25282b);
-
-const lower=new THREE.Mesh(
-new THREE.BoxGeometry(2, .65, 3.8),body
-);
-lower.position.y=.65;
-g.add(lower);
-
-const cabin=new THREE.Mesh(
-new THREE.BoxGeometry(1.5,.75,1.9),glass
-);
-cabin.position.set(0,1.2,-.1);
-g.add(cabin);
-
-for(let a of [-1,1]){
-for(let b of [-1,1]){
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(.36,.36,.25,12),
-tire
-);
-wheel.rotation.z=Math.PI/2;
-wheel.position.set(a*1.05,.4,b*1.25);
-g.add(wheel);
-}
-}
-g.position.set(x,0,z);
-scene.add(g);
-cars.push(g);
-}
-
-function makeLamp(x,z){
-const metal=mat(0x4d5358);
-const glow= new THREE.MeshStandardMaterial({
-color:0xffe6a1,emissive:0xffc15a,
-emissiveIntensity:.8
-});
-
-const g=new THREE.Group();
-const pole=new THREE.Mesh(
-new THREE.CylinderGeometry(.08,.1,3.5,6),metal
-);
-pole.position.y=1.75;
-g.add(pole);
-
-const head=new THREE.Mesh(
-new THREE.BoxGeometry(.45,.2,.4),glow
-);
-head.position.set(.2,3.45,0);
-g.add(head);
-g.position.set(x,0,z);
-scene.add(g);
-lamps.push(g);
-}
-
-function makeNPC(x,z,color){
-const g=new THREE.Group();
-const skin=mat(0xd7ae87);
-const clothes=mat(color);
-const pants=mat(0x303c4d);
-
-const body=new THREE.Mesh(
-new THREE.BoxGeometry(.55,.9,.35),clothes
-);
-body.position.y=1.05;
-g.add(body);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.25,12,10),skin
-);
-head.position.y=1.75;
-g.add(head);
-
-const legs=[];
-for(let s of [-1,1]){
-const leg=new THREE.Mesh(
-new THREE.BoxGeometry(.2,.65,.23),pants
-);
-leg.position.set(s*.16,.38,0);
-g.add(leg);
-legs.push(leg);
-}
-g.position.set(x,0,z);
-scene.add(g);
-npcs.push({g,legs,phase:Math.random()*6});
-}
-
-function makePlayer(){
-player=new THREE.Group();
-
-const skin=mat(0xd6ac86);
-const shirt=mat(playerColor);
-const pants=mat(0x273b4d);
-const shoes=mat(0x171b22);
-
-const torso=new THREE.Mesh(
-new THREE.BoxGeometry(.65,1,.38),shirt
-);
-torso.position.y=1.25;
-player.add(torso);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.27,16,12),skin
-);
-head.position.y=1.95;
-player.add(head);
-
-const arms=[],legs=[];
-
-for(let s of [-1,1]){
-const arm=new THREE.Mesh(
-new THREE.BoxGeometry(.22,.75,.23),shirt
-);
-arm.position.set(s*.46,1.25,0);
-player.add(arm);
-arms.push(arm);
-
-const leg=new THREE.Mesh(
-new THREE.BoxGeometry(.25,.72,.28),pants
-);
-leg.position.set(s*.17,.42,0);
-player.add(leg);
-legs.push(leg);
-
-const shoe=new THREE.Mesh(
-new THREE.BoxGeometry(.28,.16,.4),shoes
-);
-shoe.position.set(s*.17,.1,.04);
-player.add(shoe);
-}
-
-player.userData={arms,legs,torso};
-scene.add(player);
-}
-
-function makeWorld(){
-scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83bddd);
-scene.fog=new THREE.Fog(0x83bddd,45,150);
-
-camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,.1,250
-);
-
-renderer=new THREE.WebGLRenderer({
-antialias:false,powerPreference:"high-performance"
-});
-renderer.setPixelRatio(
-Math.min(window.devicePixelRatio,1.5)
-);
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
-$("game").appendChild(renderer.domElement);
+game.appendChild(renderer.domElement);
 
-const hemi=new THREE.HemisphereLight(
-0xd4eaff,0x59644b,1.8
-);
-scene.add(hemi);
+// LIGHTING
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x59613a,1.7));
 
-const sun=new THREE.DirectionalLight(0xffe3b2,2);
-sun.position.set(-25,40,20);
+const sun=new THREE.DirectionalLight(0xffe6b9,2.1);
+sun.position.set(-50,90,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-90;
+sun.shadow.camera.right=90;
+sun.shadow.camera.top=90;
+sun.shadow.camera.bottom=-90;
 scene.add(sun);
 
-const grass=mat(0x668954);
-box(250,.3,250,grass,0,-.2,0);
-
-makeRoad();
-
-for(let z=-75;z<80;z+=18){
-makeHouse(-12,z,Math.PI/2);
-makeHouse(12,z,-Math.PI/2);
-makeLamp(-6,z);
-makeLamp(6,z);
-
-makeTree(-22,z+5,1.2);
-makeTree(22,z-6,1.1);
+// MATERIALS
+function mat(color,roughness=.85){
+ return new THREE.MeshStandardMaterial({
+  color,roughness
+ });
 }
 
-for(let i=0;i<30;i++){
-const x=(Math.random()-.5)*140;
-const z=(Math.random()-.5)*150;
-if(Math.abs(x)>28)makeTree(x,z,.8+Math.random()*.6);
+const grassMat=mat(0x628b4b);
+const roadMat=mat(0x444c51);
+const concrete=mat(0xbab9ad);
+const wallMat=mat(0xb69b70);
+const roofMat=mat(0x70412c);
+const darkMat=mat(0x352b24);
+const leafMat=mat(0x34763b);
+const leafMat2=mat(0x568b43);
+
+// BOX HELPER
+function box(w,h,d,material,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
 
-for(let i=0;i<12;i++){
-const hill=new THREE.Mesh(
-new THREE.IcosahedronGeometry(10+Math.random()*8,1),
-mat(0x4d7450)
+// GROUND
+box(400,1,400,grassMat,0,-.6,0);
+
+// ROAD
+box(13,.12,320,roadMat,0,.03,0);
+
+for(let z=-150;z<150;z+=12){
+ box(.22,.03,5,mat(0xd8d0a6),0,.1,z);
+}
+
+// ROAD SIDE WALK
+box(2,.2,300,concrete,8,.08,0);
+box(2,.2,300,concrete,-8,.08,0);
+
+// HOUSES
+function house(x,z,scale=1){
+
+ const g=new THREE.Group();
+ scene.add(g);
+ g.position.set(x,0,z);
+ g.scale.setScalar(scale);
+
+ // Foundation
+ box(10,.5,9,concrete,0,.25,0,g);
+
+ // House body
+ box(9,5,8,wallMat,0,3,0,g);
+
+ // roof two sloping sides
+ const roof1=new THREE.Mesh(
+  new THREE.BoxGeometry(5.8,.35,9.5),roofMat
+ );
+ roof1.position.set(-2.2,6,0);
+ roof1.rotation.z=-.55;
+ g.add(roof1);
+
+ const roof2=new THREE.Mesh(
+  new THREE.BoxGeometry(5.8,.35,9.5),roofMat
+ );
+ roof2.position.set(2.2,6,0);
+ roof2.rotation.z=.55;
+ g.add(roof2);
+
+ // Door
+ box(1.7,3,.18,darkMat,0,1.75,4.1,g);
+
+ // Windows
+ for(let xw of [-3,3]){
+  box(1.5,1.5,.2,mat(0x5b9eb6,.25),xw,3.3,4.1,g);
+  box(1.65,.12,.25,darkMat,xw,3.3,4.2,g);
+  box(.12,1.65,.25,darkMat,xw,3.3,4.2,g);
+ }
+
+ // Side windows
+ box(1.7,1.5,.15,mat(0x4c90a7,.25),4.6,3,-1,g);
+
+ return g;
+}
+
+for(let z=-70;z<=100;z+=30){
+ house(18,z,.9);
+ house(-19,z,1);
+}
+
+// TREES
+function tree(x,z,size=1){
+
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(size);
+ scene.add(g);
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.55,4,7),
+  mat(0x60432b)
+ );
+ trunk.position.y=2;
+ trunk.castShadow=true;
+ g.add(trunk);
+
+ for(let i=0;i<4;i++){
+  const crown=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(2.4-i*.2,1),
+   i%2?leafMat:leafMat2
+  );
+  crown.position.set(
+   Math.sin(i*2)*.7,
+   4.3+i*.65,
+   Math.cos(i*2)*.7
+  );
+  crown.scale.set(1,1.15,1);
+  crown.castShadow=true;
+  g.add(crown);
+ }
+
+ return g;
+}
+
+for(let i=0;i<90;i++){
+ let x=(Math.random()-.5)*230;
+ let z=(Math.random()-.5)*260;
+
+ if(Math.abs(x)<13) x+=Math.sign(x||1)*20;
+
+ tree(x,z,.65+Math.random()*.7);
+}
+
+// DISTANT HILLS
+for(let i=0;i<18;i++){
+ const hill=new THREE.Mesh(
+  new THREE.ConeGeometry(22+Math.random()*15,
+  25+Math.random()*25,6),
+  mat(0x718f68)
+ );
+ hill.position.set(
+  (Math.random()-.5)*330,
+  8,
+  -150-Math.random()*100
+ );
+ scene.add(hill);
+}
+
+// CHARACTER
+const player=new THREE.Group();
+scene.add(player);
+
+const skin=mat(0xd6a77e);
+const shirt=mat(0x2369c1);
+const pants=mat(0x252d3a);
+const shoes=mat(0x171c22);
+const hair=mat(0x38271e);
+
+function limb(parent,w,h,d,m,x,y,z){
+ return box(w,h,d,m,x,y,z,parent);
+}
+
+// Torso
+limb(player,1.1,1.5,.65,shirt,0,2.2,0);
+
+// Neck
+limb(player,.3,.3,.3,skin,0,3.05,0);
+
+// Head
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.48,16,12),
+ skin
 );
-hill.scale.y=.5+Math.random()*.5;
-hill.position.set(
-(Math.random()-.5)*180,
-3,
--80-Math.random()*50
+head.position.set(0,3.65,0);
+head.castShadow=true;
+player.add(head);
+
+// Hair
+const hairmesh=new THREE.Mesh(
+ new THREE.SphereGeometry(.49,12,8,0,Math.PI*2,0,Math.PI*.5),
+ hair
 );
-scene.add(hill);
+hairmesh.position.set(0,3.84,0);
+player.add(hairmesh);
+
+// EYES
+for(let x of [-.16,.16]){
+ const eye=new THREE.Mesh(
+  new THREE.SphereGeometry(.06,8,8),
+  mat(0x24201b,.3)
+ );
+ eye.position.set(x,3.7,.43);
+ player.add(eye);
 }
 
-makeCar(-3,-25,0x9a4936);
-makeCar(3,30,0x2d6c9c);
-makeCar(-3,55,0xd4b54e);
+// ARMS
+const leftArm=new THREE.Group();
+leftArm.position.set(-.7,2.75,0);
+player.add(leftArm);
+limb(leftArm,.32,1,.35,shirt,0,-.45,0);
+limb(leftArm,.28,.4,.28,skin,0,-1.05,0);
 
-for(let i=0;i<8;i++){
-makeNPC(
--18+Math.random()*36,
--40+Math.random()*80,
-[0x4284ba,0x9c5e40,0x44875b,0x76569a][i%4]
-);
-}
+const rightArm=new THREE.Group();
+rightArm.position.set(.7,2.75,0);
+player.add(rightArm);
+limb(rightArm,.32,1,.35,shirt,0,-.45,0);
+limb(rightArm,.28,.4,.28,skin,0,-1.05,0);
 
-makePlayer();
+// LEGS
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-.3,1.5,0);
+player.add(leftLeg);
+limb(leftLeg,.42,1.25,.42,pants,0,-.6,0);
+limb(leftLeg,.43,.3,.6,shoes,0,-1.35,.1);
 
-clock=new THREE.Clock();
-}
+const rightLeg=new THREE.Group();
+rightLeg.position.set(.3,1.5,0);
+player.add(rightLeg);
+limb(rightLeg,.42,1.25,.42,pants,0,-.6,0);
+limb(rightLeg,.43,.3,.6,shoes,0,-1.35,.1);
 
-function setNight(){
-night=!night;
+player.position.set(0,0,12);
 
-scene.background=new THREE.Color(
-night?0x101b31:0x83bddd
-);
-scene.fog.color.copy(scene.background);
-scene.fog.near=45;
-scene.fog.far=night?110:150;
+// CAMERA CONTROL
+let yaw=0;
+let pitch=.28;
+let camDist=8;
+let camTarget=new THREE.Vector3();
 
-$("weather").innerText=night?"🌙 ည":"☀️ နေ့ခင်း";
-}
-
-function movePlayer(dt){
-let x=joystick.x;
-let y=joystick.y;
-
-if(keys["w"]||keys["ArrowUp"])y=-1;
-if(keys["s"]||keys["ArrowDown"])y=1;
-if(keys["a"]||keys["ArrowLeft"])x=-1;
-if(keys["d"]||keys["ArrowRight"])x=1;
-
-const len=Math.hypot(x,y);
-if(len<.08)return;
-
-x/=Math.max(len,1);
-y/=Math.max(len,1);
-
-const forward=new THREE.Vector3(
-Math.sin(cameraX),0,Math.cos(cameraX)
-);
-const right=new THREE.Vector3(
-Math.cos(cameraX),0,-Math.sin(cameraX)
-);
-
-const dir=forward.multiplyScalar(-y)
-.add(right.multiplyScalar(x));
-
-player.position.addScaledVector(dir,playerSpeed*dt);
-
-player.rotation.y=Math.atan2(dir.x,dir.z);
-
-const moving=player.userData;
-const t=clock.elapsedTime*9;
-
-moving.legs[0].rotation.x=Math.sin(t)*.65;
-moving.legs[1].rotation.x=-Math.sin(t)*.65;
-moving.arms[0].rotation.x=-Math.sin(t)*.45;
-moving.arms[1].rotation.x=Math.sin(t)*.45;
-}
-
-function updateCamera(){
-const target=player.position.clone();
-target.y+=1.3;
-
-const dist=camDist;
-const cy=Math.max(-.15,Math.min(1.05,cameraY));
-
-camera.position.set(
-target.x+Math.sin(cameraX)*dist*Math.cos(cy),
-target.y+Math.sin(cy)*dist,
-target.z+Math.cos(cameraX)*dist*Math.cos(cy)
-);
-
-camera.lookAt(target);
-}
-
-function animate(){
-requestAnimationFrame(animate);
-if(!started)return;
-
-const dt=Math.min(clock.getDelta(),.035);
-
-movePlayer(dt);
-
-for(const npc of npcs){
-const t=clock.elapsedTime*1.5+npc.phase;
-npc.legs[0].rotation.x=Math.sin(t)*.15;
-npc.legs[1].rotation.x=-Math.sin(t)*.15;
-}
-
-updateCamera();
-renderer.render(scene,camera);
-}
-
-function initControls(){
-const joy=$("joystick");
-const stick=$("stick");
-
-joy.addEventListener("pointerdown",e=>{
-moveTouch=e.pointerId;
-joy.setPointerCapture(e.pointerId);
-updateJoy(e);
-});
-
-joy.addEventListener("pointermove",e=>{
-if(e.pointerId===moveTouch)updateJoy(e);
-});
-
-function releaseJoy(e){
-if(e.pointerId!==moveTouch)return;
-moveTouch=null;
-joystick.x=0;joystick.y=0;
-stick.style.left="50%";
-stick.style.top="50%";
-}
-
-joy.addEventListener("pointerup",releaseJoy);
-joy.addEventListener("pointercancel",releaseJoy);
-
-function updateJoy(e){
-const r=joy.getBoundingClientRect();
-let x=e.clientX-r.left-r.width/2;
-let y=e.clientY-r.top-r.height/2;
-const max=40;
-const d=Math.hypot(x,y);
-if(d>max){x*=max/d;y*=max/d;}
-joystick.x=x/max;
-joystick.y=y/max;
-stick.style.left=`${50+x/r.width*100}%`;
-stick.style.top=`${50+y/r.height*100}%`;
-}
+let cameraPointer=null;
+let lastX=0,lastY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
-if(e.clientX<innerWidth*.65){
-cameraTouch=e.pointerId;
-renderer.domElement.setPointerCapture(e.pointerId);
-}
+ if(e.clientX<innerWidth*.42)return;
+ cameraPointer=e.pointerId;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener("pointermove",e=>{
-if(e.pointerId!==cameraTouch)return;
-cameraX-=(e.movementX||0)*.006;
-cameraY+=(e.movementY||0)*.004;
+ if(cameraPointer!==e.pointerId)return;
+
+ let dx=e.clientX-lastX;
+ let dy=e.clientY-lastY;
+
+ yaw-=dx*.006;
+ pitch=Math.max(-.1,Math.min(1.05,pitch+dy*.004));
+
+ lastX=e.clientX;
+ lastY=e.clientY;
 });
 
 renderer.domElement.addEventListener("pointerup",e=>{
-if(e.pointerId===cameraTouch)cameraTouch=null;
+ if(cameraPointer===e.pointerId)cameraPointer=null;
 });
 
-window.addEventListener("keydown",e=>keys[e.key]=true);
-window.addEventListener("keyup",e=>keys[e.key]=false);
-
-$("weather").onclick=setNight;
-
-$("greet").onclick=()=>{
-$("messages").innerText="👋 "+playerName+" က နှုတ်ဆက်လိုက်ပါတယ်။";
-};
-
-$("chatToggle").onclick=()=>{
-$("chatBox").style.display=
-$("chatBox").style.display==="none"?"block":"none";
-};
-
-$("send").onclick=sendChat;
-$("chatInput").addEventListener("keydown",e=>{
-if(e.key==="Enter")sendChat();
+renderer.domElement.addEventListener("pointercancel",()=>{
+ cameraPointer=null;
 });
+
+// JOYSTICK
+const joy=document.getElementById("joy");
+const stick=document.getElementById("stick");
+
+let joyPointer=null;
+let moveX=0;
+let moveY=0;
+
+joy.addEventListener("pointerdown",e=>{
+ joyPointer=e.pointerId;
+ joy.setPointerCapture(e.pointerId);
+ updateJoy(e);
+});
+
+joy.addEventListener("pointermove",e=>{
+ if(joyPointer===e.pointerId)updateJoy(e);
+});
+
+function updateJoy(e){
+ const r=joy.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=50;
+ let d=Math.sqrt(x*x+y*y);
+ if(d>max){x=x/d*max;y=y/d*max;}
+ moveX=x/max;
+ moveY=y/max;
+ stick.style.left=`${50+x/r.width*100}%`;
+ stick.style.top=`${50+y/r.height*100}%`;
 }
 
-function sendChat(){
-const val=$("chatInput").value.trim();
-if(!val)return;
-$("messages").innerText=playerName+": "+val;
-$("chatInput").value="";
+function resetJoy(){
+ joyPointer=null;
+ moveX=0;moveY=0;
+ stick.style.left="50%";
+ stick.style.top="50%";
 }
 
-function startGame(){
-playerName=$("name").value.trim()||"Player";
-zone=Number($("zone").value);
+joy.addEventListener("pointerup",resetJoy);
+joy.addEventListener("pointercancel",resetJoy);
 
-const colors=[0x3278df,0x41865b,0xb64a48];
-playerColor=colors[Number($("avatar").value)];
-
-$("start").style.display="none";
-$("loading").style.display="none";
-$("playerInfo").innerText="Player • "+playerName+" • မြန်မာနိုင်ငံ";
-
-started=true;
-clock.start();
-animate();
-}
-
-$("startBtn").onclick=()=>{
-makeWorld();
-initControls();
-startGame();
+// RUN
+let running=false;
+document.getElementById("runBtn").onclick=()=>{
+ running=!running;
+ document.getElementById("runBtn").textContent=
+ running?"🚶 Walk":"🏃 Run";
 };
+
+// JUMP
+let jumpVel=0;
+let grounded=true;
+
+document.getElementById("jumpBtn").onclick=()=>{
+ if(grounded){
+  jumpVel=7;
+  grounded=false;
+ }
+};
+
+// ACTION
+document.getElementById("actBtn").onclick=()=>{
+ rightArm.rotation.x=-1.8;
+ setTimeout(()=>rightArm.rotation.x=0,600);
+};
+
+// CHAT
+const chatBox=document.getElementById("chatBox");
+document.getElementById("chatBtn").onclick=()=>{
+ chatBox.style.display=
+ chatBox.style.display==="block"?"none":"block";
+};
+
+document.getElementById("send").onclick=()=>{
+ const input=document.getElementById("chatInput");
+ if(!input.value.trim())return;
+ const log=document.getElementById("chatLog");
+ log.innerHTML+="<br>Player: "+input.value.replace(/</g,"&lt;");
+ input.value="";
+ log.scrollTop=log.scrollHeight;
+};
+
+// DAY NIGHT
+let night=false;
+document.getElementById("dayBtn").onclick=()=>{
+ night=!night;
+ if(night){
+  scene.background.set(0x111c36);
+  scene.fog.color.set(0x111c36);
+  sun.intensity=.35;
+  document.getElementById("dayBtn").textContent="🌙 Night";
+ }else{
+  scene.background.set(0x82c4e7);
+  scene.fog.color.set(0x82c4e7);
+  sun.intensity=2.1;
+  document.getElementById("dayBtn").textContent="☀️ Day";
+ }
+};
+
+// CAMERA FOLLOW
+function updateCamera(){
+ camTarget.set(
+  player.position.x,
+  player.position.y+2.6,
+  player.position.z
+ );
+
+ const horizontal=Math.cos(pitch)*camDist;
+ camera.position.set(
+  camTarget.x+Math.sin(yaw)*horizontal,
+  camTarget.y+Math.sin(pitch)*camDist,
+  camTarget.z+Math.cos(yaw)*horizontal
+ );
+
+ camera.lookAt(camTarget);
+}
+
+// MOVEMENT
+const clock=new THREE.Clock();
+let walkTime=0;
+let fpsTime=0;
+let frames=0;
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.04);
+ walkTime+=dt;
+
+ const speed=running?11:5.5;
+
+ let forward=-moveY;
+ let side=moveX;
+
+ let len=Math.sqrt(forward*forward+side*side);
+ if(len>1){forward/=len;side/=len;}
+
+ let dx=side*Math.cos(yaw)+forward*Math.sin(yaw);
+ let dz=-side*Math.sin(yaw)+forward*Math.cos(yaw);
+
+ player.position.x+=dx*speed*dt;
+ player.position.z+=dz*speed*dt;
+
+ if(len>.1){
+  player.rotation.y=Math.atan2(dx,dz);
+
+  const swing=Math.sin(walkTime*10)*(running?.8:.45);
+  leftLeg.rotation.x=swing;
+  rightLeg.rotation.x=-swing;
+  leftArm.rotation.x=-swing;
+  rightArm.rotation.x=swing;
+ }else{
+  leftLeg.rotation.x*=.8;
+  rightLeg.rotation.x*=.8;
+  leftArm.rotation.x*=.8;
+  rightArm.rotation.x*=.8;
+ }
+
+ // Jump
+ if(!grounded){
+  player.position.y+=jumpVel*dt;
+  jumpVel-=18*dt;
+  if(player.position.y<=0){
+   player.position.y=0;
+   jumpVel=0;
+   grounded=true;
+  }
+ }
+
+ // Camera follows player
+ updateCamera();
+
+ renderer.render(scene,camera);
+
+ frames++;
+ fpsTime+=dt;
+ if(fpsTime>1){
+  document.getElementById("fps").textContent=frames;
+  frames=0;
+  fpsTime=0;
+ }
+}
 
 window.addEventListener("resize",()=>{
-if(!camera||!renderer)return;
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+
+setTimeout(()=>{
+ document.getElementById("loading").style.display="none";
+},1200);
+
+animate();
 
 })();
 </script>
