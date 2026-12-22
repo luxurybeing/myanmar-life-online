@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MYANMAR LIFE ONLINE</title>
+
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151b20;color:white;font-family:Arial;touch-action:none}
@@ -21,264 +22,502 @@ canvas{display:block}
 .btn{width:58px;height:58px;border-radius:50%;background:#202d39dd;border:1px solid #778899;color:white;font-weight:bold;font-size:12px;touch-action:none}
 .btn.big{width:70px;height:70px;background:#77613ddd}
 #hint{position:absolute;bottom:175px;left:50%;transform:translateX(-50%);font-size:11px;color:#c0c8ce;background:#101820aa;padding:7px 12px;border-radius:20px;white-space:nowrap}
-#loading{position:fixed;inset:0;background:#111820;display:flex;align-items:center;justify-content:center;z-index:5;font-weight:bold;color:#d8c28c}
+#loading{position:fixed;inset:0;background:#111820;display:flex;align-items:center;justify-content:center;z-index:5;font-weight:bold;color:#d8c28c;text-align:center;padding:25px}
 </style>
 </head>
 <body>
-<div id="loading">LOADING MYANMAR WORLD...</div>
+
+<div id="loading">LOADING MYANMAR WORLD...<br><br>Please wait</div>
+
 <div id="ui">
- <div id="top">
-  <div class="panel">
-   <div id="title">MYANMAR LIFE ONLINE</div>
-   <div id="status">Open World • Mobile Demo</div>
-  </div>
-  <button class="btn" id="day">DAY</button>
- </div>
- <div id="mapinfo" class="panel">Region: Myanmar<br>Map: Expanding World</div>
- <div id="hint">Left joystick: Move • Drag screen: Camera</div>
- <div id="controls">
-  <div id="joy"><div id="knob"></div></div>
-  <div id="buttons">
-   <button class="btn" id="run">RUN</button>
-   <button class="btn" id="act">ACT</button>
-   <button class="btn big" id="jump">JUMP</button>
-  </div>
- </div>
+<div id="top">
+<div class="panel">
+<div id="title">MYANMAR LIFE ONLINE</div>
+<div id="status">Open World • Mobile Demo</div>
+</div>
+<button class="btn" id="day">DAY</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
-<script>
-(() => {
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x687782);
-scene.fog = new THREE.Fog(0x687782,100,420);
+<div id="mapinfo" class="panel">Region: Myanmar<br>Map: Expanding World</div>
+<div id="hint">Joystick: Move • Drag screen: Camera</div>
 
-const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
-const renderer = new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+<div id="controls">
+<div id="joy"><div id="knob"></div></div>
+<div id="buttons">
+<button class="btn" id="run">RUN</button>
+<button class="btn" id="act">ACT</button>
+<button class="btn big" id="jump">JUMP</button>
+</div>
+</div>
+</div>
+
+<script>
+const loading=document.getElementById("loading");
+
+function showError(message){
+ loading.style.display="flex";
+ loading.innerHTML="GAME ERROR<br><br>"+message+
+ "<br><br>Please refresh the page";
+}
+
+function startGame(){
+try{
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x687782);
+scene.fog=new THREE.Fog(0x687782,100,420);
+
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,.1,1200
+);
+
+const renderer=new THREE.WebGLRenderer({
+antialias:false,
+powerPreference:"low-power"
+});
+
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.78;
+renderer.toneMappingExposure=.72;
+
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xb9c7d0,0x35402f,1.15));
-const sun=new THREE.DirectionalLight(0xffe2bb,.85);
+scene.add(new THREE.HemisphereLight(
+0xb9c7d0,0x35402f,1.05
+));
+
+const sun=new THREE.DirectionalLight(0xffe2bb,.75);
 sun.position.set(-80,120,60);
 scene.add(sun);
 
-const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:1});
-const grass=mat(0x526b4c),road=mat(0x353b3d),roadline=mat(0x77766d);
-const houseMats=[mat(0x77756b),mat(0x8c6b52),mat(0x777d7c),mat(0x9b8b72)];
-const roofMats=[mat(0x55463c),mat(0x6a3931),mat(0x4c555b)];
-const treeMat=mat(0x304b31),trunkMat=mat(0x49392c);
-const waterMat=new THREE.MeshStandardMaterial({color:0x344e62,roughness:.3});
-const groundGeo=new THREE.PlaneGeometry(200,200);
-const chunks=new Map();
+function mat(color){
+return new THREE.MeshStandardMaterial({
+color:color,roughness:1
+});
+}
+
+const grass=mat(0x526b4c);
+const road=mat(0x353b3d);
+const houseMats=[
+mat(0x77756b),mat(0x8c6b52),
+mat(0x777d7c),mat(0x9b8b72)
+];
+const roofMats=[
+mat(0x55463c),mat(0x6a3931),
+mat(0x4c555b)
+];
+const treeMat=mat(0x304b31);
+const trunkMat=mat(0x49392c);
+const waterMat=mat(0x344e62);
+
 const chunkSize=100;
+const chunks=new Map();
+const chunkQueue=[];
 let day=true;
 
 function hash(x,z){
- let n=Math.sin(x*127.1+z*311.7)*43758.5453;
- return n-Math.floor(n);
+let n=Math.sin(x*127.1+z*311.7)*43758.5453;
+return n-Math.floor(n);
 }
-function box(x,y,z,sx,sy,sz,m){
- const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);
- o.position.set(x,y,z);scene.add(o);return o;
-}
-function makeHouse(x,z,r){
- let w=5+r*5,d=5+r*4,h=4+r*3;
- box(x,h/2,z,w,h,d,houseMats[Math.floor(r*4)%4]);
- box(x,h+.5,z,w+1,1,d+1,roofMats[Math.floor(r*3)%3]);
- box(x,h/2,z-d/2-.03,1.2,2,.1,mat(0x40372c));
-}
-function makeTree(x,z,r){
- const t=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,3,5),trunkMat);
- t.position.set(x,1.5,z);scene.add(t);
- const c=new THREE.Mesh(new THREE.ConeGeometry(2.2+r*2,5+r*2,6),treeMat);
- c.position.set(x,5,z);scene.add(c);
-}
+
 function makeChunk(cx,cz){
- const key=cx+","+cz;
- if(chunks.has(key))return;
- const group=new THREE.Group();
- const seed=hash(cx,cz);
- const town=seed>.56;
- const river=hash(cx+19,cz-8)>.86;
- const terrain= new THREE.Mesh(groundGeo,grass);
- terrain.rotation.x=-Math.PI/2;
- terrain.position.set(cx*chunkSize,0,cz*chunkSize);
- group.add(terrain);
+const key=cx+","+cz;
+if(chunks.has(key))return;
 
- // Main regional roads
- if(hash(cx,cz+4)>.35){
-  const r=new THREE.Mesh(new THREE.PlaneGeometry(14,chunkSize),road);
-  r.rotation.x=-Math.PI/2;
-  r.position.set(cx*chunkSize,.025,cz*chunkSize);
-  group.add(r);
- }
- if(hash(cx+4,cz)>.45){
-  const r=new THREE.Mesh(new THREE.PlaneGeometry(chunkSize,12),road);
-  r.rotation.x=-Math.PI/2;
-  r.position.set(cx*chunkSize,.03,cz*chunkSize);
-  group.add(r);
- }
- // River or lake segments
- if(river){
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(22,chunkSize),waterMat);
-  w.rotation.x=-Math.PI/2;
-  w.position.set(cx*chunkSize,.04,cz*chunkSize);
-  group.add(w);
- }
- // Village and town buildings
- const count=town?32:12;
- for(let i=0;i<count;i++){
-  const rx=(hash(i,cx+cz)*80)-40;
-  const rz=(hash(i+6,cz-cx)*80)-40;
-  if(Math.abs(rx)<12||Math.abs(rz)<12)continue;
-  const x=cx*chunkSize+rx,z=cz*chunkSize+rz;
-  const r=hash(i+9,cx*cz+1);
-  const w=3+r*5,d=3+r*4,h=3+r*5;
-  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),houseMats[Math.floor(r*4)]);
-  body.position.set(x,h/2,z);group.add(body);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,1,d+1),roofMats[Math.floor(r*3)]);
-  roof.position.set(x,h+.5,z);group.add(roof);
- }
- // Trees and countryside
- for(let i=0;i<35;i++){
-  const rx=hash(i+15,cx+1)*95-47;
-  const rz=hash(i+24,cz+1)*95-47;
-  if(Math.abs(rx)<15||Math.abs(rz)<15)continue;
-  const x=cx*chunkSize+rx,z=cz*chunkSize+rz;
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.4,2.5,5),trunkMat);
-  trunk.position.set(x,1.25,z);group.add(trunk);
-  const crown=new THREE.Mesh(new THREE.ConeGeometry(2.5,5,6),treeMat);
-  crown.position.set(x,4,z);group.add(crown);
- }
- scene.add(group);
- chunks.set(key,group);
-}
-function updateChunks(){
- const cx=Math.floor(player.position.x/chunkSize);
- const cz=Math.floor(player.position.z/chunkSize);
- for(let x=cx-2;x<=cx+2;x++)
- for(let z=cz-2;z<=cz+2;z++)makeChunk(x,z);
- for(const [key,g] of chunks){
-  const [x,z]=key.split(",").map(Number);
-  if(Math.abs(x-cx)>3||Math.abs(z-cz)>3){
-   scene.remove(g);chunks.delete(key);
-  }
- }
+const group=new THREE.Group();
+const seed=hash(cx,cz);
+const town=seed>.56;
+const river=hash(cx+19,cz-8)>.86;
+
+function addPlane(w,d,x,z,m){
+const o=new THREE.Mesh(
+new THREE.PlaneGeometry(w,d),m
+);
+o.rotation.x=-Math.PI/2;
+o.position.set(x,.02,z);
+group.add(o);
 }
 
-// Simple player character
+addPlane(100,100,cx*100,cz*100,grass);
+
+if(hash(cx,cz+4)>.35)
+addPlane(12,100,cx*100,cz*100,road);
+
+if(hash(cx+4,cz)>.45)
+addPlane(100,12,cx*100,cz*100,road);
+
+if(river)
+addPlane(18,100,cx*100,cz*100,waterMat);
+
+const count=town?12:5;
+
+for(let i=0;i<count;i++){
+const rx=hash(i,cx+cz)*80-40;
+const rz=hash(i+6,cz-cx)*80-40;
+
+if(Math.abs(rx)<12||Math.abs(rz)<12)continue;
+
+const x=cx*100+rx;
+const z=cz*100+rz;
+const r=hash(i+9,cx*cz+1);
+
+const w=3+r*5;
+const d=3+r*4;
+const h=3+r*5;
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+houseMats[Math.floor(r*4)]
+);
+body.position.set(x,h/2,z);
+group.add(body);
+
+const roof=new THREE.Mesh(
+new THREE.BoxGeometry(w+1,1,d+1),
+roofMats[Math.floor(r*3)]
+);
+roof.position.set(x,h+.5,z);
+group.add(roof);
+}
+
+for(let i=0;i<12;i++){
+const rx=hash(i+15,cx+1)*95-47;
+const rz=hash(i+24,cz+1)*95-47;
+
+if(Math.abs(rx)<15||Math.abs(rz)<15)continue;
+
+const x=cx*100+rx;
+const z=cz*100+rz;
+
+const trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.2,.4,2.5,5),
+trunkMat
+);
+trunk.position.set(x,1.25,z);
+group.add(trunk);
+
+const crown=new THREE.Mesh(
+new THREE.ConeGeometry(2.5,5,5),
+treeMat
+);
+crown.position.set(x,4,z);
+group.add(crown);
+}
+
+scene.add(group);
+chunks.set(key,group);
+}
+
+function queueChunks(){
+const cx=Math.floor(player.position.x/chunkSize);
+const cz=Math.floor(player.position.z/chunkSize);
+
+for(let x=cx-1;x<=cx+1;x++){
+for(let z=cz-1;z<=cz+1;z++){
+const key=x+","+z;
+if(!chunks.has(key)&&!chunkQueue.some(c=>c.key===key)){
+chunkQueue.push({x,z,key});
+}
+}
+}
+}
+
+function cleanChunks(){
+const cx=Math.floor(player.position.x/chunkSize);
+const cz=Math.floor(player.position.z/chunkSize);
+
+for(const [key,g] of chunks){
+const parts=key.split(",").map(Number);
+
+if(Math.abs(parts[0]-cx)>2||
+Math.abs(parts[1]-cz)>2){
+scene.remove(g);
+chunks.delete(key);
+}
+}
+}
+
 const player=new THREE.Group();
-const skin=mat(0xb18a70),shirt=mat(0x52677a),pants=mat(0x303b48);
-const body=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,.6),shirt);
-body.position.y=1.8;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.48,8,8),skin);
-head.position.y=2.9;player.add(head);
-const legs=[];
-for(let i=0;i<2;i++){
- const l=new THREE.Mesh(new THREE.BoxGeometry(.35,1,.4),pants);
- l.position.set(i===0?-.25:.25,.8,0);player.add(l);legs.push(l);
-}
-const arms=[];
-for(let i=0;i<2;i++){
- const a=new THREE.Mesh(new THREE.BoxGeometry(.3,1,.3),skin);
- a.position.set(i===0?-.7:.7,1.8,0);player.add(a);arms.push(a);
-}
-player.position.set(0,0,0);scene.add(player);
 
-let yaw=0,pitch=.25,moveX=0,moveY=0,running=false,vy=0,onGround=true;
-let camDrag=false,lastX=0,lastY=0;
-const joy=document.getElementById("joy"),knob=document.getElementById("knob");
+const skin=mat(0xb18a70);
+const shirt=mat(0x52677a);
+const pants=mat(0x303b48);
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1,1.6,.6),shirt
+);
+body.position.y=1.8;
+player.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.48,8,8),skin
+);
+head.position.y=2.9;
+player.add(head);
+
+const legs=[];
+const arms=[];
+
+for(let i=0;i<2;i++){
+const l=new THREE.Mesh(
+new THREE.BoxGeometry(.35,1,.4),pants
+);
+l.position.set(i===0?-.25:.25,.8,0);
+player.add(l);
+legs.push(l);
+
+const a=new THREE.Mesh(
+new THREE.BoxGeometry(.3,1,.3),skin
+);
+a.position.set(i===0?-.7:.7,1.8,0);
+player.add(a);
+arms.push(a);
+}
+
+scene.add(player);
+
+let yaw=0;
+let pitch=.25;
+let moveX=0;
+let moveY=0;
+let running=false;
+let vy=0;
+let onGround=true;
+
+let camDrag=false;
+let lastX=0;
+let lastY=0;
+
+const joy=document.getElementById("joy");
+const knob=document.getElementById("knob");
 let joyId=null;
+
 joy.addEventListener("pointerdown",e=>{
- joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);
+joyId=e.pointerId;
+joy.setPointerCapture(joyId);
+joyMove(e);
 });
-joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+
+joy.addEventListener("pointermove",e=>{
+if(e.pointerId===joyId)joyMove(e);
+});
+
 function joyMove(e){
- const r=joy.getBoundingClientRect();
- let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
- const max=40,d=Math.hypot(x,y);
- if(d>max){x=x/d*max;y=y/d*max}
- knob.style.left=(37+x)+"px";knob.style.top=(37+y)+"px";
- moveX=x/max;moveY=y/max;
+const r=joy.getBoundingClientRect();
+let x=e.clientX-r.left-r.width/2;
+let y=e.clientY-r.top-r.height/2;
+const max=40;
+const d=Math.hypot(x,y);
+
+if(d>max){
+x=x/d*max;
+y=y/d*max;
 }
+
+knob.style.left=(37+x)+"px";
+knob.style.top=(37+y)+"px";
+moveX=x/max;
+moveY=y/max;
+}
+
 function joyEnd(e){
- if(e.pointerId!==joyId)return;
- joyId=null;moveX=moveY=0;knob.style.left="37px";knob.style.top="37px";
+if(e.pointerId!==joyId)return;
+joyId=null;
+moveX=moveY=0;
+knob.style.left="37px";
+knob.style.top="37px";
 }
+
 joy.addEventListener("pointerup",joyEnd);
 joy.addEventListener("pointercancel",joyEnd);
 
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.clientX<150&&e.clientY>innerHeight-170)return;
- camDrag=true;lastX=e.clientX;lastY=e.clientY;
+camDrag=true;
+lastX=e.clientX;
+lastY=e.clientY;
 });
+
 renderer.domElement.addEventListener("pointermove",e=>{
- if(!camDrag)return;
- yaw-=(e.clientX-lastX)*.009;
- pitch+=(e.clientY-lastY)*.004;
- pitch=Math.max(-.1,Math.min(.8,pitch));
- lastX=e.clientX;lastY=e.clientY;
-});
-renderer.domElement.addEventListener("pointerup",()=>camDrag=false);
-renderer.domElement.addEventListener("pointercancel",()=>camDrag=false);
+if(!camDrag)return;
 
-document.getElementById("run").onclick=()=>running=!running;
+yaw-=(e.clientX-lastX)*.012;
+pitch+=(e.clientY-lastY)*.004;
+pitch=Math.max(-.1,Math.min(.8,pitch));
+
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup",()=>{
+camDrag=false;
+});
+renderer.domElement.addEventListener("pointercancel",()=>{
+camDrag=false;
+});
+
+document.getElementById("run").onclick=()=>{
+running=!running;
+};
+
 document.getElementById("jump").onclick=()=>{
- if(onGround){vy=9;onGround=false}
-};
-document.getElementById("act").onclick=()=>{
- document.getElementById("status").textContent="Action!";
- setTimeout(()=>document.getElementById("status").textContent="Open World • Mobile Demo",1000);
-};
-document.getElementById("day").onclick=()=>{
- day=!day;
- scene.background.set(day?0x687782:0x171d2a);
- scene.fog.color.set(day?0x687782:0x171d2a);
- sun.intensity=day?.85:.22;
- document.getElementById("day").textContent=day?"DAY":"NIGHT";
-};
-
-let last=performance.now(),steps=0;
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.05);last=now;
- const speed=running?15:7;
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- player.position.addScaledVector(forward,-moveY*speed*dt);
- player.position.addScaledVector(right,moveX*speed*dt);
- vy-=22*dt;player.position.y+=vy*dt;
- if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
- player.rotation.y=yaw;
- const moving=Math.abs(moveX)+Math.abs(moveY)>.1;
- steps+=dt*(moving?9:0);
- legs[0].rotation.x=Math.sin(steps)*.7;
- legs[1].rotation.x=-Math.sin(steps)*.7;
- arms[0].rotation.x=-Math.sin(steps)*.5;
- arms[1].rotation.x=Math.sin(steps)*.5;
-
- camera.position.set(
- player.position.x+Math.sin(yaw)*18,
- player.position.y+9+pitch*10,
- player.position.z+Math.cos(yaw)*18
- );
- camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
- updateChunks();
- renderer.render(scene,camera);
+if(onGround){
+vy=9;
+onGround=false;
 }
-updateChunks();
+};
+
+document.getElementById("act").onclick=()=>{
+document.getElementById("status").textContent="Action!";
+setTimeout(()=>{
+document.getElementById("status").textContent=
+"Open World • Mobile Demo";
+},1000);
+};
+
+document.getElementById("day").onclick=()=>{
+day=!day;
+scene.background.set(day?0x687782:0x171d2a);
+scene.fog.color.set(day?0x687782:0x171d2a);
+sun.intensity=day?.75:.2;
+document.getElementById("day").textContent=day?"DAY":"NIGHT";
+};
+
+let last=performance.now();
+let steps=0;
+let chunkTimer=0;
+
+function animate(now){
 requestAnimationFrame(animate);
+
+const dt=Math.min((now-last)/1000,.04);
+last=now;
+
+const speed=running?15:7;
+
+const forward=new THREE.Vector3(
+-Math.sin(yaw),0,-Math.cos(yaw)
+);
+
+const right=new THREE.Vector3(
+Math.cos(yaw),0,-Math.sin(yaw)
+);
+
+player.position.addScaledVector(forward,-moveY*speed*dt);
+player.position.addScaledVector(right,moveX*speed*dt);
+
+vy-=22*dt;
+player.position.y+=vy*dt;
+
+if(player.position.y<0){
+player.position.y=0;
+vy=0;
+onGround=true;
+}
+
+player.rotation.y=yaw;
+
+const moving=Math.abs(moveX)+Math.abs(moveY)>.1;
+steps+=dt*(moving?9:0);
+
+legs[0].rotation.x=Math.sin(steps)*.7;
+legs[1].rotation.x=-Math.sin(steps)*.7;
+arms[0].rotation.x=-Math.sin(steps)*.5;
+arms[1].rotation.x=Math.sin(steps)*.5;
+
+camera.position.set(
+player.position.x+Math.sin(yaw)*18,
+player.position.y+9+pitch*10,
+player.position.z+Math.cos(yaw)*18
+);
+
+camera.lookAt(
+player.position.x,
+player.position.y+1.5,
+player.position.z
+);
+
+// တစ် frame မှာ chunk တစ်ခုသာ ဆောက်မယ်
+if(chunkQueue.length>0){
+const c=chunkQueue.shift();
+makeChunk(c.x,c.z);
+}
+
+chunkTimer+=dt;
+if(chunkTimer>1){
+chunkTimer=0;
+queueChunks();
+cleanChunks();
+}
+
+renderer.render(scene,camera);
+}
+
+queueChunks();
+
+function initialLoad(){
+let loaded=0;
+
+function next(){
+if(loaded>=9){
+loading.style.display="none";
+animate(performance.now());
+return;
+}
+
+if(chunkQueue.length){
+const c=chunkQueue.shift();
+makeChunk(c.x,c.z);
+loaded++;
+requestAnimationFrame(next);
+}else{
+queueChunks();
+requestAnimationFrame(next);
+}
+}
+
+next();
+}
+
+initialLoad();
+
 addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
-setTimeout(()=>document.getElementById("loading").remove(),1200);
-})();
+
+}catch(e){
+showError(e.message);
+console.error(e);
+}
+}
+
+// Three.js load မအောင်မြင်ရင် Error ပြမယ်
+const script=document.createElement("script");
+script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js";
+
+script.onload=()=>{
+if(typeof THREE==="undefined"){
+showError("Three.js failed to initialize");
+return;
+}
+startGame();
+};
+
+script.onerror=()=>{
+showError("Three.js CDN failed. Please check internet connection.");
+};
+
+document.head.appendChild(script);
+
+setTimeout(()=>{
+if(loading.style.display!=="none"&&
+loading.innerHTML.includes("LOADING")){
+showError("Loading timeout. Please refresh or check internet.");
+}
+},15000);
+
 </script>
 </body>
 </html>
