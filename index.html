@@ -55,9 +55,9 @@ canvas{display:block}
 const loading=document.getElementById("loading");
 
 function showError(message){
- loading.style.display="flex";
- loading.innerHTML="GAME ERROR<br><br>"+message+
- "<br><br>Please refresh the page";
+loading.style.display="flex";
+loading.innerHTML="GAME ERROR<br><br>"+message+
+"<br><br>Please refresh the page";
 }
 
 function startGame(){
@@ -437,7 +437,6 @@ player.position.y+1.5,
 player.position.z
 );
 
-// တစ် frame မှာ chunk တစ်ခုသာ ဆောက်မယ်
 if(chunkQueue.length>0){
 const c=chunkQueue.shift();
 makeChunk(c.x,c.z);
@@ -493,23 +492,46 @@ console.error(e);
 }
 }
 
-// Three.js load မအောင်မြင်ရင် Error ပြမယ်
+// Three.js multiple CDN fallback loader
+const cdnList = [
+"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+"https://unpkg.com/three@0.128.0/build/three.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"
+];
+
+let cdnIndex=0;
+
+function loadThree(){
+if(cdnIndex>=cdnList.length){
+showError("All Three.js CDN sources failed. Check internet or browser settings.");
+return;
+}
+
 const script=document.createElement("script");
-script.src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+script.src=cdnList[cdnIndex];
 
 script.onload=()=>{
 if(typeof THREE==="undefined"){
-showError("Three.js failed to initialize");
+cdnIndex++;
+loadThree();
 return;
 }
+try{
 startGame();
+}catch(e){
+showError("Game startup error: "+e.message);
+}
 };
 
 script.onerror=()=>{
-showError("Three.js CDN failed. Please check internet connection.");
+cdnIndex++;
+loadThree();
 };
 
 document.head.appendChild(script);
+}
+
+loadThree();
 
 setTimeout(()=>{
 if(loading.style.display!=="none"&&
